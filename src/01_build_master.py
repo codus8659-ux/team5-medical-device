@@ -225,6 +225,36 @@ def concentration_by_sigungu(rows, matcher, report):
     return out
 
 
+# ---------------------------------------------------------------- 6. 지역유형 (가설 3)
+METRO_SIDO = {"서울", "부산", "대구", "인천", "광주", "대전", "울산"}
+BIG_CITY_POP = 500_000      # 지방자치법상 대도시 특례 기준
+SUPER_AGED_PCT = 30         # 주 분석 기준 (민감도 분석: 25, 35)
+
+
+def classify_region(df, aged_cut):
+    """대도시형: 특별·광역시 자치구 + 인구 50만 이상 시 + 수도권(경기) 시 (서울 생활권 위성도시)
+    초고령 농어촌형: 대도시형이 아니면서 65세 이상 인구비율 >= aged_cut
+    지방 중소도시형: 나머지"""
+    autonomous_gu = df["시도"].isin(METRO_SIDO) & (df["시군구유형"] == "자치구")
+    big_city = (df["시군구유형"] == "시") & (df["인구_총"] >= BIG_CITY_POP)
+    capital_city = (df["시도"] == "경기") & (df["시군구유형"] == "시")
+    metro = autonomous_gu | big_city | capital_city
+    t = pd.Series("지방중소도시형", index=df.index)
+    t[metro] = "대도시형"
+    t[~metro & (df["고령인구비율"] >= aged_cut)] = "초고령농어촌형"
+    return t
+
+
+def add_region_type(master, report):
+    master["수도권"] = master["시도"].isin(["서울", "인천", "경기"]).astype(int)
+    master["지역유형"] = classify_region(master, SUPER_AGED_PCT)
+    for cut in (25, 35):
+        master[f"지역유형_고령{cut}"] = classify_region(master, cut)
+    for col in ["지역유형", "지역유형_고령25", "지역유형_고령35"]:
+        report.append(f"[{col}] " + ", ".join(f"{k}={v}" for k, v in master[col].value_counts().items()))
+    return master
+
+
 # ---------------------------------------------------------------- main
 def main():
     report = []
@@ -289,6 +319,9 @@ def main():
         diff = (master[f"상세합계_{lab}"] - master[col]).abs()
         report.append(f"[검증] 장비상세 {lab} 합계 vs KOSIS: 불일치 시군구 {int((diff > 0).sum())}개, 최대 차이 {diff.max():.0f}대")
     master = master.drop(columns=[f"상세합계_{lab}" for lab in EQUIP_GROUPS])
+
+    # ---- 지역유형 (가설 3)
+    master = add_region_type(master, report)
 
     # 검증: 226행 / 결측(장비 미보유 지역의 HHI·CR1은 정의상 결측)
     assert len(master) == 226
