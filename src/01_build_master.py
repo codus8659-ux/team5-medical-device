@@ -3,6 +3,8 @@
 - 기준 키: 재정자립도[최종].csv 의 시도 본청을 제외한 226개 자치단체
 - 일반구(예: 수원시 장안구)는 소속 시 단위로 합산
 - 세종·제주시·서귀포시는 재정자립도 자료에 기초자치단체로 없으므로 제외됨
+- 의료 인프라 지표: ① 인력(인구1천당 의사·전문의) ② 기관 종별 구성(대형병원비율 등),
+  장비 보유기관 집중도(HHI·CR1·보유기관수, 심평원 기관별 상세자료) ③ 재정자립도
 
 출력: data/processed/master_sigungu_226.csv (UTF-8 BOM, 엑셀에서 바로 열림)
 실행: python src/01_build_master.py
@@ -24,6 +26,7 @@ F_EQUIP = "시군구별_요양기관_주요_의료장비_현황_진단방사선�
 F_HOSP = "시군구별_종별_요양기관_현황_20261205152708.xlsx"
 F_POP = "행정구역_읍면동_별_5세별_주민등록인구_2011년__20261205152852.xlsx"
 F_MAN = "시군구_지역별종별_의료인력현황_의사등_2025년4분기.xlsx"
+F_EQUIP_DETAIL = "건강보험심사평가원_의료장비 상세 현황_20251231.zip"
 
 SIDO_SHORT = {
     "서울특별시": "서울", "부산광역시": "부산", "대구광역시": "대구", "인천광역시": "인천",
@@ -167,6 +170,61 @@ def load_manpower():
     return out.fillna(0).rename(columns={"시군구": "지역"})
 
 
+# ---------------------------------------------------------------- 5. 장비 보유기관 집중도 (심평원 기관별 상세)
+# 장비대분류코드: KOSIS 표와 동일 분류 (합계 일치 확인: CT 2,487 / MRI 2,094 / PET 168)
+EQUIP_GROUPS = {
+    "CT": ["B108"],
+    "MRI": ["B301"],
+    "영상3종": ["B108", "B301", "B201"],  # CT + MRI + PET
+}
+BIG_HOSP = {"상급종합병원", "종합병원"}
+
+
+def load_equip_concentration():
+    import zipfile
+    zpath = os.path.join(RAW, F_EQUIP_DETAIL)
+    with zipfile.ZipFile(zpath) as z:
+        name = [i.filename for i in z.infolist() if i.filename.lower().endswith(".csv")][0]
+        df = pd.read_csv(z.open(name), encoding="cp949", dtype=str,
+                         usecols=["암호화된 요양기호", "요양종별", "시도명", "시군구명", "장비대분류코드", "장비수"])
+    df["장비수"] = pd.to_numeric(df["장비수"], errors="coerce").fillna(0)
+    df["시도"] = df["시도명"].map(SIDO_SHORT)
+    rows = []
+    for label, codes in EQUIP_GROUPS.items():
+        sub = df[df["장비대분류코드"].isin(codes)]
+        inst = sub.groupby(["시도", "시군구명", "암호화된 요양기호", "요양종별"], as_index=False)["장비수"].sum()
+        inst["대형"] = inst["요양종별"].isin(BIG_HOSP)
+        rows.append((label, inst))
+    return rows
+
+
+def concentration_by_sigungu(rows, matcher, report):
+    """기관 단위 장비수 → 시군구(일반구는 시로 합산)별 HHI·CR1·보유기관수·종합병원급 비중."""
+    out = None
+    for label, inst in rows:
+        inst = inst.copy()
+        inst["시군구"] = [matcher(s, n) for s, n in zip(inst["시도"], inst["시군구명"])]
+        dropped = inst[inst["시군구"].isna()][["시도", "시군구명"]].drop_duplicates()
+        for _, r in dropped.iterrows():
+            report.append(f"[장비상세-{label}] 미매칭(제외): {r['시도']} {r['시군구명']}")
+        inst = inst[inst["시군구"].notna()]
+        g = inst.groupby(["시도", "시군구"])
+        tot = g["장비수"].transform("sum")
+        inst["share2"] = (inst["장비수"] / tot) ** 2
+        inst["big_n"] = inst["장비수"].where(inst["대형"], 0)
+        agg = g.agg(합계=("장비수", "sum"), 보유기관수=("장비수", "size"),
+                    최대기관=("장비수", "max"), HHI=("share2", "sum"), 대형=("big_n", "sum")).reset_index()
+        agg[f"HHI_{label}"] = agg["HHI"] * 10000            # 0~10,000 (10,000 = 1개 기관 독점)
+        agg[f"CR1_{label}"] = agg["최대기관"] / agg["합계"] * 100  # 최대 보유기관 점유율(%)
+        agg[f"보유기관수_{label}"] = agg["보유기관수"]
+        agg[f"종합병원급비중_{label}"] = agg["대형"] / agg["합계"] * 100
+        agg[f"상세합계_{label}"] = agg["합계"]
+        keep = ["시도", "시군구", f"상세합계_{label}", f"보유기관수_{label}", f"HHI_{label}",
+                f"CR1_{label}", f"종합병원급비중_{label}"]
+        out = agg[keep] if out is None else out.merge(agg[keep], how="outer", on=["시도", "시군구"])
+    return out
+
+
 # ---------------------------------------------------------------- main
 def main():
     report = []
@@ -206,11 +264,37 @@ def main():
     master["인구10만당_CT_MRI_PET"] = master["장비_CT_MRI_PET"] / master["인구_총"] * 1e5
     master["인구10만당_전문의"] = master["전문의_총"] / master["인구_총"] * 1e5
 
-    # 검증: 결측 없음 / 226행 / 전국 합계와 비교(세종·제주 제외분)
+    # ---- 의료 인프라 ① 인력 역량 (인구 1,000명당)
+    master["인구1천당_의사"] = master["의사_총"] / master["인구_총"] * 1e3
+    master["인구1천당_전문의"] = master["전문의_총"] / master["인구_총"] * 1e3
+    master["전문의_종합병원급비중"] = (master["전문의_종합병원급"] / master["전문의_총"].where(master["전문의_총"] > 0) * 100)
+
+    # ---- 의료 인프라 ② 기관 종별 구성
+    master["병원_수"] = master["기관_병원"] + master["기관_요양병원"] + master["기관_정신병원"]
+    master["의원_수"] = master["기관_의원"]
+    master["대형병원비율"] = master["종합병원급_수"] / (master["종합병원급_수"] + master["병원_수"] + master["의원_수"]) * 100
+    master["인구10만당_종합병원급"] = master["종합병원급_수"] / master["인구_총"] * 1e5
+    master["인구10만당_병원"] = master["병원_수"] / master["인구_총"] * 1e5
+    master["인구10만당_의원"] = master["의원_수"] / master["인구_총"] * 1e5
+
+    # ---- 의료 인프라 ② 장비 보유기관 집중도 (HHI, CR1)
+    conc = concentration_by_sigungu(load_equip_concentration(), m, report)
+    master = master.merge(conc, how="left", on=["시도", "시군구"])
+    for lab in EQUIP_GROUPS:
+        master[f"보유기관수_{lab}"] = master[f"보유기관수_{lab}"].fillna(0).astype(int)
+        master[f"상세합계_{lab}"] = master[f"상세합계_{lab}"].fillna(0)
+    # 상세자료 합계가 KOSIS 시군구 합계와 같은지 확인
+    chk = {"CT": "장비_전산화단층촬영장치", "MRI": "장비_자기공명영상진단기", "영상3종": "장비_CT_MRI_PET"}
+    for lab, col in chk.items():
+        diff = (master[f"상세합계_{lab}"] - master[col]).abs()
+        report.append(f"[검증] 장비상세 {lab} 합계 vs KOSIS: 불일치 시군구 {int((diff > 0).sum())}개, 최대 차이 {diff.max():.0f}대")
+    master = master.drop(columns=[f"상세합계_{lab}" for lab in EQUIP_GROUPS])
+
+    # 검증: 226행 / 결측(장비 미보유 지역의 HHI·CR1은 정의상 결측)
     assert len(master) == 226
     na = master.isna().sum()
     if na.any():
-        report.append("결측 컬럼: " + ", ".join(f"{c}={v}" for c, v in na[na > 0].items()))
+        report.append("결측 컬럼(장비 0대 지역은 집중도 정의 불가): " + ", ".join(f"{c}={v}" for c, v in na[na > 0].items()))
 
     os.makedirs(OUT_DIR, exist_ok=True)
     out = os.path.join(OUT_DIR, "master_sigungu_226.csv")
