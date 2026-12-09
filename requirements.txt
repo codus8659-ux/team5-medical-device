@@ -1,0 +1,11 @@
+pandas
+numpy
+openpyxl
+scipy
+statsmodels
+scikit-learn
+xgboost
+plotly
+geopandas
+shapely
+pyogrio

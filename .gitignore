@@ -1,3 +1,7 @@
 #인증키가 든 파일은 올리지 않기
 .env
 .DS_Store
+.venv/
+__pycache__/
+# 행정동 경계 원본(35MB) — src/01b_build_boundary.py 의 다운로드 안내 참고
+pdata/geo/raw/
