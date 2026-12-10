@@ -414,7 +414,10 @@ function rerunAccess() { headline(); renderGaps(); if (sel) renderCompare(); $('
 
 (async () => {
   try {
-    [R, META] = [await loadJSON('data/regions.json', '지역 지표'), await loadJSON('data/meta.json', '검증 결과')];
+    // 미리보기 서비스(htmlpreview 등)는 외부 스크립트를 늦게 붙이므로 d3가 준비될 때까지 기다림 (최대 10초)
+    for (let i = 0; !window.d3 && i < 200; i++) await new Promise(r => setTimeout(r, 50));
+    if (!window.d3) throw new Error('지도 도구(d3)를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.');
+    [R, META] =[await loadJSON('data/regions.json', '지역 지표'), await loadJSON('data/meta.json', '검증 결과')];
     geo = await loadJSON('data/sigungu.json', '지도 경계');
   } catch (e) { $('#load').textContent = '데이터를 불러오지 못했습니다: ' + e.message; return; }
   $('#load').remove();
