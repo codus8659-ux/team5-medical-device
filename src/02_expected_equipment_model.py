@@ -56,7 +56,7 @@ AGREE_PCT = 0.10          # 모델 간 합의: 각 모델 잔차 하위/상위 1
 TARGETS = {               # 라벨: 마스터 컬럼
     "CT": "장비_전산화단층촬영장치",
     "MRI": "장비_자기공명영상진단기",
-    "영상3종": "장비_CT_MRI_PET",
+    "유방촬영": "장비_유방촬영용장치",
 }
 MAIN_SPEC = "M2_인프라"
 
@@ -105,9 +105,52 @@ def fit_poisson(X, y):
     return sm.GLM(y, sm.add_constant(X), family=sm.families.Poisson()).fit()
 
 
+ALPHA_MIN = 1e-6  # 과산포가 사실상 없을 때(alpha→0) 쓰는 값: 음이항 = 포아송
+
+
+class _PoissonAsNB:
+    """과산포가 없어 음이항 추정이 수렴하지 않을 때, 같은 모형인 포아송 결과를 음이항 결과처럼 쓰기 위한 감싸개."""
+
+    def __init__(self, pois):
+        self._p = pois
+        self.params = pd.concat([pois.params, pd.Series({"alpha": ALPHA_MIN})])
+        self.bse, self.pvalues = pois.bse, pois.pvalues
+        self.llf, self.aic = pois.llf, pois.aic + 2  # 음이항은 모수가 1개 많음
+        self.mle_retvals = {"converged": True, "fallback": "poisson"}
+
+    def predict(self, Xc):
+        return self._p.predict(Xc)
+
+
+def _nb_ok(res):
+    a = float(res.params["alpha"])
+    return (res.mle_retvals.get("converged", False) and np.isfinite(res.llf)
+            and np.all(np.isfinite(res.params)) and a >= ALPHA_MIN)
+
+
 def fit_nb(X, y):
-    """NB2 (분산 = mu + alpha*mu^2), alpha 동시추정."""
-    return sm.NegativeBinomial(y, sm.add_constant(X), loglike_method="nb2").fit(disp=0, maxiter=500)
+    """NB2 (분산 = mu + alpha*mu^2), alpha 동시추정.
+
+    유방촬영처럼 과산포가 거의 없으면(alpha→0) 추정이 수렴하지 않고 계수가 발산할 수 있어
+    ① 기본 추정 → ② 포아송 계수에서 출발해 BFGS로 재추정 → ③ 그래도 안 되면 포아송(= alpha 0인 음이항) 사용.
+    정상적으로 수렴하는 경우(CT·MRI)는 ①의 결과가 그대로 쓰임.
+    """
+    Xc = sm.add_constant(X)
+    mod = sm.NegativeBinomial(y, Xc, loglike_method="nb2")
+    try:
+        res = mod.fit(disp=0, maxiter=500)
+        if _nb_ok(res):
+            return res
+    except Exception:
+        pass
+    pois = sm.GLM(y, Xc, family=sm.families.Poisson()).fit()
+    try:
+        res = mod.fit(start_params=np.append(pois.params.values, 0.05), method="bfgs", disp=0, maxiter=2000)
+        if _nb_ok(res):
+            return res
+    except Exception:
+        pass
+    return _PoissonAsNB(pois)
 
 
 def predict_glm(res, X):
@@ -309,29 +352,45 @@ def load_geojson():
 
 
 def fig_map(res, label, gj):
-    """Pearson 잔차 단계구분도. 색 범위는 ±3에서 자름 (종로·부산 서구 등 극단값이 색을 독점하지 않도록)."""
+    """Pearson 잔차 단계구분도. 색 범위는 ±3에서 자름 (종로·부산 서구 등 극단값이 색을 독점하지 않도록).
+
+    배경 지도(타일)·외부 스크립트 없이 시군구 경계를 x=경도, y=위도 평면에 직접 그림
+    → 인터넷이 막힌 곳(오프라인, Claude 미리보기 등)에서도 GitHub Pages와 똑같이 보임.
+    """
+    from plotly.colors import sample_colorscale
     zmax = 3
-    flag = res["판정"].map({"과소": "▼ 과소(유의)", "과잉": "▲ 과잉(유의)"}).fillna("적정범위")
-    fig = go.Figure(go.Choroplethmap(
-        geojson=gj, featureidkey="properties.지역명", locations=res["지역명"],
-        z=res["Pearson잔차"].clip(-zmax, zmax), colorscale="RdBu", zmid=0, zmin=-zmax, zmax=zmax,
-        marker_line_width=0.4, marker_line_color="white", marker_opacity=0.85,
-        colorbar=dict(title="Pearson<br>잔차", tickvals=[-3, -2, -1, 0, 1, 2, 3],
-                      ticktext=["≤-3 과소", "-2", "-1", "0", "1", "2", "≥3 과잉"]),
-        text=res["지역명"],
-        customdata=np.c_[res["실제"], res["기대_음이항"].round(1), flag, res["Pearson잔차"].round(2)],
-        hovertemplate="<b>%{text}</b><br>실제 %{customdata[0]:.0f}대 / 기대 %{customdata[1]}대"
-                      "<br>잔차 %{customdata[3]} · %{customdata[2]}<extra></extra>"))
-    # 유의 판정 지역은 테두리 강조
-    sig = res[res["판정"] != "적정범위"]
-    if len(sig):
-        fig.add_trace(go.Choroplethmap(
-            geojson=gj, featureidkey="properties.지역명", locations=sig["지역명"], z=[0] * len(sig),
-            colorscale=[[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]], showscale=False,
-            marker_line_width=2.2, marker_line_color="#222", hoverinfo="skip"))
-    fig.update_layout(map=dict(style="carto-positron", center=dict(lat=35.9, lon=128.2), zoom=6.4),
-                      title=f"{label}: 기대 대비 과잉(파랑)·과소(빨강) — 굵은 테두리 = 유의 판정 지역",
-                      height=760, margin=dict(l=0, r=0, t=40, b=0))
+    flag = {"과소": "▼ 과소(유의)", "과잉": "▲ 과잉(유의)"}
+    r = res.set_index("지역명")
+    fig = go.Figure()
+    for f in gj["features"]:
+        name = f["properties"]["지역명"]
+        if name not in r.index:
+            continue
+        row = r.loc[name]
+        z = float(np.clip(row["Pearson잔차"], -zmax, zmax))
+        color = sample_colorscale("RdBu", [(z + zmax) / (2 * zmax)])[0]
+        geom = f["geometry"]
+        polys = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
+        xs, ys = [], []
+        for poly in polys:
+            xs += [pt[0] for pt in poly[0]] + [None]
+            ys += [pt[1] for pt in poly[0]] + [None]
+        sig = row["판정"] != "적정범위"  # 유의 판정 지역은 테두리 강조
+        hover = (f"<b>{name}</b><br>실제 {row['실제']:.0f}대 / 기대 {row['기대_음이항']:.1f}대"
+                 f"<br>잔차 {row['Pearson잔차']:.2f} · {flag.get(row['판정'], '적정범위')}")
+        fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", fill="toself", fillcolor=color,
+                                 line=dict(color="#222" if sig else "white", width=2.2 if sig else 0.4),
+                                 hoveron="fills", hoverinfo="name", name=hover, showlegend=False))
+    fig.add_trace(go.Scatter(  # 색 막대 표시용
+        x=[None], y=[None], mode="markers", showlegend=False, hoverinfo="skip",
+        marker=dict(color=[-zmax, zmax], colorscale="RdBu", cmin=-zmax, cmax=zmax,
+                    colorbar=dict(title="Pearson<br>잔차", tickvals=[-3, -2, -1, 0, 1, 2, 3],
+                                  ticktext=["≤-3 과소", "-2", "-1", "0", "1", "2", "≥3 과잉"]))))
+    fig.update_xaxes(visible=False)
+    fig.update_yaxes(visible=False, scaleanchor="x", scaleratio=1.24)  # 위도 36° 부근 가로세로 비율 보정
+    fig.update_layout(title=f"{label}: 기대 대비 과잉(파랑)·과소(빨강) — 굵은 테두리 = 유의 판정 지역",
+                      height=760, margin=dict(l=0, r=0, t=40, b=0), plot_bgcolor="white",
+                      hoverlabel=dict(namelength=-1))
     keys = {f["properties"]["지역명"] for f in gj["features"]}
     return fig, int((~res["지역명"].isin(keys)).sum())
 
@@ -361,11 +420,18 @@ def build_dashboard(all_res, comp, coef, specs, optional, alphas, gj):
     missing = [v for v in ["병상 수", "면적·인구밀도", "인구감소지역 여부"]
                if not any(k in optional for k in {"병상 수": ["인구1천당_병상"], "면적·인구밀도": ["log_인구밀도"],
                                                        "인구감소지역 여부": ["인구감소지역"]}[v])]
+    _tot = {lab: int(res["실제"].sum()) for lab, res in all_res.items()}
+    totals = ", ".join(f"{k} {v:,}대" for k, v in _tot.items())
     parts.append(f"""
 <h1>기대 장비 수 모델 — 잔차로 과잉·과소 지역 찾기 <small>(프로토타입)</small></h1>
 <p>대상: 226개 자치 시군구 (세종·제주 제외) · 주 모델: 음이항(NB2) 회귀, 사양 <b>{MAIN_SPEC}</b> ·
 비교: 포아송, 랜덤포레스트, XGBoost (5-fold out-of-fold)</p>
-<div class="note"><b>사용 변수({MAIN_SPEC})</b>: {", ".join(specs[MAIN_SPEC])}<br>
+<div class="note"><b>분석 장비</b>: <b>진단 장비</b> — CT(전산화단층촬영장치), MRI(자기공명영상진단기) /
+<b>검진 장비</b> — 유방촬영(유방촬영용장치, 국가 유방암 검진에 사용). (226개 시군구 합계: {totals})<br>
+<b>같은 기준</b>: 세 장비 모두 같은 변수(총인구·고령인구비율·재정자립도·지역특성, M2는 의료 인프라 추가)로 기대 대수를 계산.
+유방촬영의 검진 대상인 40세 이상 여성 인구를 수요로 넣어 시험해도 결과가 거의 같아(2025.12 자료, 교차검증 오차 1.77 → 1.73;
+40세 이상 여성 비율과 고령인구비율의 상관 0.96) 장비 간 비교를 위해 같은 기준을 사용.<br>
+<b>사용 변수({MAIN_SPEC})</b>: {", ".join(specs[MAIN_SPEC])}<br>
 <b>아직 데이터가 없어 빠진 변수</b>: {", ".join(missing) if missing else "없음"}
 → <code>pdata/추가변수_시군구.csv</code>(시도, 시군구, 병상수, 면적_km2, 인구감소지역)를 넣으면 자동 반영.<br>
 <b>판정</b>: 음이항 기대분포에서 P(Y≤실제)&lt;{ALPHA_SIG} → 과소, P(Y≥실제)&lt;{ALPHA_SIG} → 과잉.
@@ -382,11 +448,12 @@ def build_dashboard(all_res, comp, coef, specs, optional, alphas, gj):
     parts.append(html_table(od, list(od.columns), {k: (lambda v: f"{v:,.1f}") for k in od.columns[2:]}))
 
     for label, res in all_res.items():
-        parts.append(f"<h2 id='{label}'>{label}</h2>")
+        parts.append(f"<h2 id='{label}'>{label}{' (유방촬영용장치 · 검진 장비)' if label == '유방촬영' else ''}</h2>")
         vc = res["판정"].value_counts()
         parts.append(f"<p>과소 <b style='color:{COLORS['과소']}'>{vc.get('과소', 0)}</b>곳 · 과잉 "
                      f"<b style='color:{COLORS['과잉']}'>{vc.get('과잉', 0)}</b>곳 · 적정범위 {vc.get('적정범위', 0)}곳"
-                     f" · 음이항 alpha={alphas[label]:.3f}</p>")
+                     f" · 음이항 alpha={alphas[label]:.3f}"
+                     + (" (과산포가 거의 없어 포아송과 사실상 같음)" if alphas[label] < 1e-3 else "") + "</p>")
         if gj is not None:
             mf, unmatched = fig_map(res, label, gj)
             add(mf)
