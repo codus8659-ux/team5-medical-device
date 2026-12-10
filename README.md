@@ -7,6 +7,7 @@ uv venv .venv --python 3.12
 uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 .venv\Scripts\python.exe src\01_build_master.py              # pdata → data/processed/master_sigungu_226.csv
 .venv\Scripts\python.exe src\01b_build_boundary.py           # 행정동 경계 → pdata/geo/sigungu_226.geojson (지도용)
+.venv\Scripts\python.exe src\01c_build_beds.py               # 기관별 병상 → pdata/추가변수_시군구.csv (병상수)
 .venv\Scripts\python.exe src\02_expected_equipment_model.py  # 기대 장비 수 모델 → outputs/expected_model/
 ```
 
@@ -28,4 +29,8 @@ New-Item -ItemType Directory -Force pdata\geo\raw; curl.exe -L -o pdata\geo\raw\
 
 선택 입력 (파일을 넣으면 자동 반영)
 - `pdata/추가변수_시군구.csv`: `시도, 시군구, 병상수, 면적_km2, 인구감소지역(0/1)` 중 일부
+  - 병상수: `01c`가 심평원 의료기관별 상세정보(시설정보, 2025.12) 원자료에서 입원병상을 시군구별로 합산해 만듦
+    (일반입원실·중환자실·정신과·격리·무균치료실 포함, 분만실·수술실·응급실·물리치료실 제외).
+    `01c`의 `BED_DEF`로 전체/급성기(요양·정신병원 제외) 선택. 면적·인구감소지역 열은 아직 없음
+    — 빈 열을 넣으면 모델이 멈추므로 값이 있을 때만 열을 추가할 것
 - `pdata/geo/sigungu_226.geojson`: `01b`가 만드는 시군구 경계 → 대시보드에 잔차 지도 추가
