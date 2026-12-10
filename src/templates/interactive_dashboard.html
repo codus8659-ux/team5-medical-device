@@ -825,6 +825,13 @@ document.addEventListener("keydown", e => {
   if (S.page !== "region" || e.target.closest("input,select")) return;
   if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1);
 });
+// #/... 링크는 직접 처리 (htmlpreview 등이 <base>를 넣으면 기본 동작이 다른 주소로 이동하므로)
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[href]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const h = a.getAttribute("href"), i = h.indexOf("#/");
+  if (i < 0) return;
+  e.preventDefault(); go(h.slice(i));
+});
 window.addEventListener("hashchange", route);
 buildMap("map", {interactive: true});
 route();
