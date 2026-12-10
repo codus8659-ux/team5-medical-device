@@ -8,7 +8,12 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 .venv\Scripts\python.exe src\01_build_master.py              # pdata → data/processed/master_sigungu_226.csv
 .venv\Scripts\python.exe src\01b_build_boundary.py           # 행정동 경계 → pdata/geo/sigungu_226.geojson (지도용)
 .venv\Scripts\python.exe src\02_expected_equipment_model.py  # 기대 장비 수 모델 → outputs/expected_model/
+.venv\Scripts\python.exe src\03_build_site_data.py           # 웹사이트 데이터 → site/data/
 ```
+
+## 웹사이트 (site/)
+
+`site/index.html`은 시군구 지도, 지역 카드(실제 대 기대 보유량, 의료 인프라 세 축), 맞닿은 지역 비교, 과소공급 지역 표를 보여 주는 정적 페이지입니다. `03`을 실행해 `site/data/`를 만든 뒤 `.claude/launch.json`의 `site` 설정(포트 8766)으로 로컬 서버를 띄워 엽니다. 파일을 직접 여는 `file://` 방식에서는 데이터를 불러오지 못합니다.
 
 `01b`는 원본 경계 파일이 필요합니다(35MB라 git 제외). 처음 한 번 받아 두세요:
 
@@ -20,7 +25,7 @@ New-Item -ItemType Directory -Force pdata\geo\raw; curl.exe -L -o pdata\geo\raw\
 
 ## 02 기대 장비 수 모델 (잔차로 과잉·과소 지역 찾기)
 
-- 대상: CT, MRI, 영상3종(CT+MRI+PET) 시군구별 대수 (226개 자치 시군구, 세종·제주 제외)
+- 대상: CT, MRI, 유방촬영(유방촬영용장치) 시군구별 대수 (226개 자치 시군구, 세종·제주 제외)
 - 주 모델: 음이항(NB2) 회귀 / 비교: 포아송, 랜덤포레스트, XGBoost (5-fold out-of-fold)
 - 사양: M1 수요(인구·고령화·지역특성) → **M2 인프라(주 사양, +종합병원급·병원/의원 밀도)** → M3 인력(+의사 밀도)
 - 판정: 음이항 기대분포에서 P(Y≤실제)<0.05 → 과소, P(Y≥실제)<0.05 → 과잉

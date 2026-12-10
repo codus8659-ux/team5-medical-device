@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영상진단장비 지역 지도</title>
+<meta name="claude:search" content="전국 226개 시군구의 CT·MRI·유방촬영장치 보유 현황을 인구, 의료인력, 병원 구성, 재정자립도와 함께 보여 주는 지역 의료자원 지도입니다. 지역을 고르면 인구 대비 공급, 수요 기준과 인프라 기준 기대 보유량과의 차이, 맞닿은 주변 지역과의 비교가 나옵니다. 판정 기준을 조절하며 과소공급 사각지대를 거르고, 연구 가설 네 개의 검증 결과를 볼 수 있습니다. 공공보건 아틀라스, 의료자원 대시보드와 비슷합니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<style>
+/* VOICE 일: 연구팀이 시민·정책 담당자에게 보여 주는 공공보건 아틀라스, 차분하고 정확하게
+   IDEA 보건 통계 연보의 지도 도판: 큰 단계구분도 한 장과 그 옆의 지역 카드, 아래는 비교표와 가설 검증표
+   PICTURE 226개 시군구 단계구분도, 지표를 바꾸면 다시 칠해지고 고른 지역과 인접 지역이 선으로 강조됨
+   COLOUR 흰 바탕, 먹색 글자, 짙은 청록(공급 많음), 적갈색(부족) 하나, 회색 괘선 / 밤에는 짙은 청흑
+   TYPE Noto Serif KR 700 제목 + Pretendard 본문
+   LAYOUT 노트북: 제목 띠 아래 지도 3/5 + 지역 카드 2/5, 이어서 주변 비교, 사각지대 표, 가설 검증, 방법 / 폰: 제목, 지도, 카드 순서로 쌓기 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6ebea);--mute:light-dark(#5b6268,#9aa5a6);--rule:light-dark(#dfe3e5,#263033);--panel:light-dark(#f4f6f6,#131d20);--teal:light-dark(#0b5d63,#5cb8b8);--low:light-dark(#b3261e,#ff7b6e);--na:light-dark(#e9ecee,#1d2629);--c0:light-dark(#e4f0ef,#173236);--c1:light-dark(#b5d6d4,#1f4c51);--c2:light-dark(#76b1ae,#2b6b70);--c3:light-dark(#2f8380,#3f9395);--c4:light-dark(#0b5d63,#74c9c7);--d0:light-dark(#b3261e,#ff7b6e);--d1:light-dark(#ecaea6,#8a3a33);--d2:light-dark(#eef0f0,#2a3336);--d3:light-dark(#9ccbc8,#2b6b70);--d4:light-dark(#0b5d63,#74c9c7)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+h1,h2{font-family:"Noto Serif KR",serif;font-weight:700;letter-spacing:-.02em;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.2vw,48px)}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:8px}
+h3{font-size:17px;margin:0 0 8px}
+p{margin:0 0 10px}
+a{color:var(--teal)}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{border-bottom:1px solid var(--rule)}
+.lede{font-size:18px;max-width:64ch;color:var(--mute);margin-top:12px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding-inline:max(5vw,16px)}
+nav .wrap{display:flex;gap:0 22px;flex-wrap:nowrap;overflow-x:auto;align-items:center;min-height:48px}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:12px 0;flex:none}
+nav a:hover{color:var(--teal)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px 24px;margin-top:22px}
+.fg b{display:block;font-size:clamp(26px,3vw,34px);font-weight:700;line-height:1.1;white-space:nowrap}
+.fg span{color:var(--mute);font-size:14px}
+.asof{font-size:13px;color:var(--mute);margin-top:16px}
+.atlas{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px;align-items:start}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);flex:1 1 220px}
+select,input[type=search],input:not([type]){font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:6px;min-height:44px;padding:8px 10px}
+input[type=range]{width:100%;accent-color:var(--teal);min-height:44px}
+select:focus-visible,input:focus-visible,button:focus-visible,tr:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#map{height:min(640px,78vh);min-height:420px}
+#map path{stroke:var(--bg);stroke-width:.6;cursor:pointer}
+#map path.nb{stroke:var(--ink);stroke-width:1.2}
+#map path.sel{stroke:var(--ink);stroke-width:2.6}
+#map path.sig{stroke:var(--low);stroke-width:1.8}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:6px 9px;border-radius:5px;white-space:nowrap;opacity:0;transform:translate(-50%,-120%)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:8px;align-items:center}
+.legend i{display:inline-block;width:22px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.card{background:var(--panel);border-radius:10px;padding:20px}
+.chip{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid var(--rule);margin:0 6px 6px 0;color:var(--mute)}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+.kv div{border-top:2px solid var(--ink);padding-top:6px}
+.kv b{display:block;font-size:24px;line-height:1.1;white-space:nowrap}
+.kv span{font-size:13px;color:var(--mute)}
+.warn{font-size:13px;border-left:3px solid var(--low);padding:4px 10px;margin:-6px 0 14px;color:var(--ink)}
+.v{white-space:nowrap;font-variant-numeric:tabular-nums}
+.bad{color:var(--low);font-weight:700}
+.good{color:var(--teal);font-weight:700}
+.pc{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 5.2em;gap:6px 10px;align-items:center;font-size:14px}
+.pc .bar{height:8px;background:var(--bg);border-radius:4px;position:relative}
+.pc .bar i{position:absolute;top:-3px;width:3px;height:14px;background:var(--ink);border-radius:1px}
+.pc .bar s{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--teal) 35%,transparent);border-radius:4px}
+.pc h4{grid-column:1/-1;margin:10px 0 0;font-size:14px}
+.pc .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.rows{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:15px}
+.rows .b{height:16px;background:var(--c2);border-radius:2px}
+.rows .me{background:var(--ink)}
+.rows .ref{grid-column:1/-1;border-top:1px dashed var(--rule);font-size:13px;color:var(--mute);padding-top:4px}
+.verdict{border-left:4px solid var(--teal);padding:10px 14px;background:var(--panel);border-radius:0 8px 8px 0;margin-top:12px}
+.verdict.w{border-color:var(--low)}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:4px 24px;margin-top:16px;font-size:14px}
+.sliders label{display:block}
+.sliders b{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--rule);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#gapTable tbody tr{cursor:pointer}
+#gapTable tbody tr:hover{background:var(--bg)}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hyp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.hyp article{border-top:3px solid var(--ink);padding-top:12px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:4px;margin-bottom:8px;background:var(--panel)}
+.tag.ok{background:var(--teal);color:var(--bg)}
+.tag.no{background:var(--low);color:var(--bg)}
+.cols{columns:2 320px;column-gap:40px}
+.cols>div{break-inside:avoid;margin-bottom:18px}
+.refs{font-size:14px;color:var(--mute);padding-left:18px}
+.refs li{margin-bottom:6px}
+footer{border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
+#load{font-size:14px;color:var(--mute)}
+@media(max-width:900px){.atlas,.two,.hyp{grid-template-columns:minmax(0,1fr)}#map{height:min(560px,110vw);min-height:340px}}
+@media(max-width:600px){.kv{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}th,td{padding:6px 4px}.hide-s{display:none}.rows{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}}
+@media(prefers-reduced-motion:no-preference){#map path{transition:fill .35s}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <h1>영상진단장비, 우리 지역은 충분한가</h1>
+  <p class="lede">전국 226개 시군구의 CT·MRI(진단 장비)와 유방촬영장치(검진 장비) 보유 현황을 인구, 의료인력, 병원 구성, 재정 여건, 주변 지역과 함께 봅니다. 수요만 고려한 기준과 병원 인프라까지 고려한 기준으로 기대 보유량을 계산해, 체급에 비해 장비가 적은 지역을 찾습니다.</p>
+  <div class="figs" id="figs"></div>
+  <p class="asof" id="asof"></p>
+  <p id="load">데이터를 불러오는 중…</p>
+</div></header>
+<nav aria-label="섹션"><div class="wrap"><a href="#atlas">지도</a><a href="#compare">주변 비교</a><a href="#gaps">과소공급 지역</a><a href="#hyp">가설 검증</a><a href="#method">연구 방법</a></div></nav>
+
+<section class="band" id="atlas"><div class="wrap atlas">
+  <div>
+    <div class="ctl">
+      <label class="f" for="metric">지도 지표<select id="metric"></select></label>
+      <label class="f" for="q">지역 찾기<input id="q" list="names" placeholder="예: 영도구, 의성군" autocomplete="off"></label>
+      <datalist id="names"></datalist>
+    </div>
+    <div class="fig" id="map"><svg role="img" aria-label="시군구 단계구분도"></svg><div id="tip"></div></div>
+    <div class="legend" id="legend"></div>
+    <p class="note">세종특별자치시와 제주도(제주시·서귀포시)는 기초자치단체 재정 자료가 없어 분석에서 빠졌습니다. 붉은 테두리는 수요 기준으로 CT나 MRI가 통계적으로 유의하게 부족한 지역입니다.</p>
+  </div>
+  <aside class="card" id="card" aria-live="polite"></aside>
+</div></section>
+
+<section class="band" id="compare" style="border-top:1px solid var(--rule)"><div class="wrap">
+  <h2 id="cmpTitle">주변 지역과 비교</h2>
+  <p class="note" id="cmpNote"></p>
+  <div class="two">
+    <div><h3 id="cmpMetric"></h3><div class="rows" id="cmpRows"></div></div>
+    <div><h3>광역 접근성 판정</h3><div id="cmpVerdict"></div>
+      <div class="sliders">
+        <label for="thLow">부족 기준: 전국 중앙값의 <b id="thLowV"></b><input type="range" id="thLow" min="50" max="100" step="5" value="80"></label>
+        <label for="thHub">거점 기준: 전국 중앙값의 <b id="thHubV"></b><input type="range" id="thHub" min="100" max="200" step="5" value="125"></label>
+      </div>
+      <p class="note">인구 10만 명당 CT+MRI 대수를 비교합니다. 유방촬영장치는 검진 장비로 수요층이 달라 이 판정에 넣지 않았습니다. 지역 안 공급이 부족 기준 미만일 때, 맞닿은 시군구 전체의 공급(인구 가중)이 중앙값 이상이면 주변 의존형, 부족 기준 미만이면 광역 사각지대 후보입니다. 지역 안 공급이 거점 기준 이상이고 주변이 중앙값보다 낮으면 거점형입니다. 기준을 바꾸면 이 페이지의 모든 판정과 가설 4 결과가 다시 계산됩니다. 실제 이동 거리와 시간은 반영하지 않았습니다.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="gaps" style="background:var(--panel)"><div class="wrap">
+  <h2>기대보다 장비가 적은 지역</h2>
+  <p style="max-width:72ch">음이항 회귀 모형이 예측한 <b>기대 보유량</b>보다 실제 보유량이 적은 순서입니다. <b>수요 기준</b>은 인구, 고령화, 재정, 지역 특성만 반영합니다. <b>인프라 기준</b>은 여기에 종합병원급 수, 병원·의원 밀도, 병상 밀도를 더합니다. 인프라 기준에서는 병원이 없는 지역의 낮은 공급도 '기대만큼'으로 보이므로 두 기준을 함께 봐야 합니다.</p>
+  <div class="ctl" style="align-items:flex-end">
+    <div class="seg" role="group" aria-label="기준" id="basisSeg"><button type="button" data-b="1" aria-pressed="true">수요 기준</button><button type="button" data-b="2" aria-pressed="false">인프라 기준</button></div>
+    <div class="seg" role="group" aria-label="장비" id="eqSeg"></div>
+    <label class="f" for="typeF" style="flex:0 1 220px">지역유형<select id="typeF"><option value="">전체</option><option>대도시형</option><option>지방중소도시형</option><option>초고령농어촌형</option></select></label>
+  </div>
+  <div class="scroll"><table id="gapTable"><thead><tr><th>지역</th><th class="hide-s">유형</th><th class="n">실제</th><th class="n">기대</th><th class="n">공급률</th><th>판정</th><th class="hide-s">다른 기준</th><th>광역 판정</th></tr></thead><tbody></tbody></table></div>
+  <p style="margin-top:12px"><button id="more" type="button">더 보기</button></p>
+  <p class="note">판정: 기대분포에서 실제 이하가 나올 확률이 5% 미만이면 과소, 실제 이상이 나올 확률이 5% 미만이면 과잉, 공급률 0.8 미만은 과소 경향입니다. 226개 지역을 동시에 판정하므로 일부는 우연일 수 있습니다. 인구 5만 명 미만 지역(*)은 장비 1대 차이로 공급률이 크게 변합니다. 행을 누르면 위 지도에서 그 지역을 엽니다.</p>
+</div></section>
+
+<section class="band" id="hyp"><div class="wrap">
+  <h2>가설 검증</h2>
+  <p style="max-width:72ch">수정 연구계획서의 네 가설입니다. 가설 1과 2는 검증을 마쳤고, 가설 3은 기술 통계만 먼저 보입니다. 가설 4는 위 광역 판정 기준을 따라 바로 계산됩니다.</p>
+  <div class="hyp">
+    <article id="h1"></article>
+    <article id="h2"></article>
+    <article id="h3"></article>
+    <article id="h4"></article>
+  </div>
+</div></section>
+
+<section class="band" id="method" style="border-top:1px solid var(--rule)"><div class="wrap">
+  <h2>연구 방법</h2>
+  <div class="cols">
+    <div><h3>분석 장비</h3><p>진단 장비인 CT와 MRI, 국가 유방암 검진에 쓰이는 유방촬영장치를 각각 분석합니다. 합계가 필요한 광역 접근성 판정과 불평등도에는 CT+MRI만 씁니다. 유방촬영장치는 수요층(40세 이상 여성)이 달라 더하지 않습니다.</p></div>
+    <div><h3>연구 질문</h3><p><b>질문 1. 현황의 재발견.</b> 보유 대수만 볼 때와 운용·판독 인력까지 볼 때, 시군구 간 불평등도는 어떻게 달라지는가?</p><p><b>질문 2. 구조적 사각지대.</b> 인구, 고령화, 인프라를 보정했을 때 기대보다 장비가 적은 지역은 어디이고, 주변 지역을 고려해도 부족한 광역 사각지대는 어디에 몰려 있는가?</p></div>
+    <div><h3>의료 인프라의 세 축</h3><p><b>인력 역량</b>: 인구 대비 의사·전문의 수. <b>기관 구성과 집중도</b>: 상급종합·종합병원 수, 병원·의원 대비 대형병원 비율, 장비 보유기관 수와 허핀달-허쉬만 지수(HHI, 10,000이면 한 기관 독점). <b>재정과 광역 접근성</b>: 재정자립도, 맞닿은 시군구의 장비 수준.</p></div>
+    <div><h3>기대 보유량 모형</h3><p>시군구별 CT, MRI, 유방촬영장치 대수를 각각 음이항(NB2) 회귀로 추정했습니다. M1(수요: 인구, 고령화, 재정자립도, 수도권, 시군구 유형), M2(M1 + 종합병원급 수, 병원·의원 밀도, 인구 1천 명당 병상), M3(M2 + 의사 밀도)를 단계적으로 비교합니다. 실제 대수를 기대값으로 나눈 값이 공급률입니다. 기대 보유량은 비슷한 조건의 지역이 평균적으로 가진 수준이며 의학적 필요량이 아닙니다.</p></div>
+    <div><h3>인력 보정 장비 수</h3><p>장비 1대당 전문의 수가 전국 중앙값에 못 미치면 그 비율만큼 장비를 할인해 셉니다. 전문의 전체 수를 쓰므로 판독의 핵심인 영상의학과 전문의만 따로 보지는 못합니다.</p></div>
+    <div><h3>연구의 한계</h3><ul class="refs"><li>시군구별 고령층 심뇌혈관질환 사망률 자료가 없어 건강 결과와의 연관성은 후속 연구로 남깁니다.</li><li>촬영 건수, 가동률, 장비 사양과 노후도는 반영하지 않았습니다.</li><li>주변 지역은 경계 인접 여부로 정해 실제 이동 거리·시간과 다를 수 있습니다.</li></ul></div>
+    <div><h3>참고문헌</h3><ul class="refs"><li>오영호·김진현(2007), 우리나라의 고가의료장비 적정수급에 관한 연구</li><li>오영호(2011), 우리나라 의료자원의 지역별 분포 현황과 정책과제, 보건복지포럼</li><li>심가윤 외(2026), 수요 기반 양적 계획 모형을 이용한 CT, MRI 설치기준 개선방안 연구</li><li>Luo &amp; Wang(2003), Measures of spatial accessibility to health care in a GIS environment, Environment and Planning B 30(6)</li></ul></div>
+    <div><h3>자료와 기준 시점</h3><ul class="refs" id="dataList"></ul></div>
+  </div>
+</div></section>
+<footer class="band"><div class="wrap">팀 5 의료장비 연구 프로토타입 · 기대 보유량은 통계 모형의 추정치이며 개별 병원의 진료 가능 여부를 뜻하지 않습니다.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (v, d = 1) => v == null || Number.isNaN(v) ? '–' : Number(v).toLocaleString('ko-KR', {minimumFractionDigits: d, maximumFractionDigits: d});
+const pfmt = p => p < 0.001 ? 'p < 0.001' : `p = ${fmt(p, 3)}`;
+const EQ = {CT: 'CT', MRI: 'MRI', MAMMO: '유방촬영'};
+const TYPES = ['대도시형', '지방중소도시형', '초고령농어촌형'];
+const SMALL = 50000;
+const METRICS = [
+  {k: 'ctmri_p', label: '인구 10만 명당 CT+MRI', unit: '대', d: 1},
+  {k: 'ct_p', label: '인구 10만 명당 CT', unit: '대', d: 1},
+  {k: 'mri_p', label: '인구 10만 명당 MRI', unit: '대', d: 1},
+  {k: 'mammo_p', label: '인구 10만 명당 유방촬영장치', unit: '대', d: 1},
+  {k: 'staffed_p', label: '인력 보정 CT+MRI (인구 10만 명당)', unit: '대', d: 1},
+  {k: 'CT.ratio1', label: 'CT 공급률, 수요 기준', unit: '배', d: 2, div: true},
+  {k: 'MRI.ratio1', label: 'MRI 공급률, 수요 기준', unit: '배', d: 2, div: true},
+  {k: 'MAMMO.ratio1', label: '유방촬영 공급률, 수요 기준', unit: '배', d: 2, div: true},
+  {k: 'CT.ratio', label: 'CT 공급률, 인프라 기준', unit: '배', d: 2, div: true},
+  {k: 'MRI.ratio', label: 'MRI 공급률, 인프라 기준', unit: '배', d: 2, div: true},
+  {k: 'MAMMO.ratio', label: '유방촬영 공급률, 인프라 기준', unit: '배', d: 2, div: true},
+  {k: 'beds_p', label: '인구 1천 명당 병상', unit: '개', d: 1},
+  {k: 'doc_p', label: '인구 1천 명당 의사', unit: '명', d: 2},
+  {k: 'spec_p', label: '인구 10만 명당 전문의', unit: '명', d: 0},
+  {k: 'old65', label: '65세 이상 인구 비율', unit: '%', d: 1},
+  {k: 'fiscal', label: '재정자립도', unit: '%', d: 1},
+  {k: 'hhi_ct', label: 'CT 보유기관 집중도(HHI)', unit: '', d: 0}
+];
+const DIV = {th: [0.5, 0.8, 1.25, 2], cls: ['--d0', '--d1', '--d2', '--d3', '--d4'], lab: ['0.5배 미만', '0.5–0.8', '0.8–1.25', '1.25–2', '2배 이상']};
+const SEQ = ['--c0', '--c1', '--c2', '--c3', '--c4'];
+const get = (r, k) => k.split('.').reduce((o, p) => o == null ? null : o[p], r);
+const median = a => { const s = a.filter(v => v != null).sort((x, y) => x - y); const n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
+const ranks = a => { const idx = a.map((v, i) => [v, i]).sort((x, y) => x[0] - y[0]); const r = new Array(a.length); for (let i = 0; i < idx.length;) { let j = i; while (j + 1 < idx.length && idx[j + 1][0] === idx[i][0]) j++; for (let k = i; k <= j; k++) r[idx[k][1]] = (i + j) / 2 + 1; i = j + 1; } return r; };
+const spearman = (x, y) => { const rx = ranks(x), ry = ranks(y), n = x.length, mx = d3.mean(rx), my = d3.mean(ry); let a = 0, b = 0, c = 0; for (let i = 0; i < n; i++) { a += (rx[i] - mx) * (ry[i] - my); b += (rx[i] - mx) ** 2; c += (ry[i] - my) ** 2; } return a / Math.sqrt(b * c); };
+let R = [], META = null, byCode = new Map(), geo = null, sel = null, metric = METRICS[0], eq = 'CT', basis = 1, shown = 25, natMed = 0;
+const TH = {low: 0.8, hub: 1.25};
+
+async function loadJSON(url, label) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(url + ' ' + res.status);
+  const reader = res.body.getReader(); const parts = []; let got = 0;
+  for (;;) { const {done, value} = await reader.read(); if (done) break; parts.push(value); got += value.length; $('#load').textContent = `${label} ${Math.round(got / 1024)}KB 받는 중…`; }
+  const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+
+function access(r) {
+  const nb = r.nb.map(c => byCode.get(c)).filter(Boolean);
+  const pop = nb.reduce((s, x) => s + (x.pop || 0), 0), n = nb.reduce((s, x) => s + (x.ctmri || 0), 0);
+  const around = pop ? n / pop * 1e5 : null, v = r.ctmri_p;
+  let k = 'same';
+  if (v < natMed * TH.low) k = around >= natMed ? 'dep' : around < natMed * TH.low ? 'blind' : 'low';
+  else if (v >= natMed * TH.hub && around < natMed) k = 'hub';
+  return {around, k};
+}
+const ACC = {
+  blind: ['광역 사각지대 후보', '지역 안과 맞닿은 지역 모두 장비가 적습니다. 가까운 곳에서 대신 이용하기도 어려울 수 있습니다.', true],
+  dep: ['주변 의존형', '지역 안 장비는 적지만 맞닿은 지역에 장비가 충분합니다. 대도시 옆 위성도시에서 흔한 유형입니다.', false],
+  low: ['다소 부족', '지역 안 장비가 부족 기준보다 적고, 주변도 전국 중앙값에 조금 못 미칩니다.', true],
+  hub: ['거점형', '주변 지역보다 장비가 많아 인근 주민까지 감당하고 있을 가능성이 큽니다.', false],
+  same: ['주변과 비슷', '지역 안 공급이 부족 기준 이상입니다.', false]
+};
+const ACC_ORDER = ['blind', 'low', 'dep', 'same', 'hub'];
+
+function colorOf(r) {
+  const v = get(r, metric.k);
+  if (v == null) return 'var(--na)';
+  if (metric.div) { let i = 0; while (i < DIV.th.length && v >= DIV.th[i]) i++; return `var(${DIV.cls[i]})`; }
+  return `var(${SEQ[metric.q(v)]})`;
+}
+function setMetric(k) {
+  metric = METRICS.find(m => m.k === k) || METRICS[0];
+  if (!metric.div) {
+    const vals = R.map(r => get(r, metric.k)).filter(v => v != null).sort((a, b) => a - b);
+    const cuts = [0.2, 0.4, 0.6, 0.8].map(p => d3.quantileSorted(vals, p));
+    metric.cuts = cuts; metric.q = v => { let i = 0; while (i < 4 && v >= cuts[i]) i++; return i; };
+  }
+  const L = metric.div ? DIV.lab.map((l, i) => [DIV.cls[i], l]) : SEQ.map((c, i) => [c, i === 0 ? `${fmt(metric.cuts[0], metric.d)} 미만` : i === 4 ? `${fmt(metric.cuts[3], metric.d)} 이상` : `${fmt(metric.cuts[i - 1], metric.d)}–${fmt(metric.cuts[i], metric.d)}`]);
+  $('#legend').innerHTML = `<b style="color:var(--ink)">${esc(metric.label)}${metric.unit ? ` (${esc(metric.unit)})` : ''}</b>` + L.map(([c, l]) => `<span><i style="background:var(${c})"></i>${esc(l)}</span>`).join('') + `<span><i style="background:var(--na)"></i>자료 없음</span>`;
+  d3.select('#map svg').selectAll('path.r').attr('fill', d => colorOf(byCode.get(d.properties.code)));
+  if (sel) renderCompare();
+}
+
+function drawMap() {
+  const box = $('#map'), svg = d3.select('#map svg'), W = box.clientWidth, H = box.clientHeight;
+  if (!geo || !W) return;
+  const proj = d3.geoMercator().fitExtent([[8, 8], [W - 8, H - 8]], geo), path = d3.geoPath(proj);
+  svg.selectAll('path.r').data(geo.features, d => d.properties.code).join('path').attr('class', 'r').attr('d', path)
+    .attr('fill', d => colorOf(byCode.get(d.properties.code)))
+    .on('mousemove', (e, d) => { const r = byCode.get(d.properties.code), t = $('#tip'), [x, y] = d3.pointer(e, box); t.textContent = `${r.full} · ${fmt(get(r, metric.k), metric.d)}${metric.unit}`; t.style.left = Math.min(Math.max(x, 90), W - 90) + 'px'; t.style.top = y + 'px'; t.style.opacity = 1; })
+    .on('mouseleave', () => { $('#tip').style.opacity = 0; })
+    .on('click', (e, d) => select(d.properties.code));
+  mark();
+}
+function mark() {
+  const nb = new Set(sel ? sel.nb : []);
+  d3.select('#map svg').selectAll('path.r')
+    .classed('sig', d => { const r = byCode.get(d.properties.code); return r.CT?.verdict1 === '과소' || r.MRI?.verdict1 === '과소'; })
+    .classed('nb', d => nb.has(d.properties.code))
+    .classed('sel', d => sel && d.properties.code === sel.code)
+    .filter(d => nb.has(d.properties.code) || (sel && d.properties.code === sel.code)).raise();
+}
+
+const vtag = (v, ratio) => v === '과소' ? '<span class="bad">과소</span>' : v === '과잉' ? '<span class="good">과잉</span>' : ratio != null && ratio < 0.8 ? '과소 경향' : '적정 범위';
+function pct(k, v, pool) { const a = pool.map(r => get(r, k)).filter(x => x != null); return a.length && v != null ? a.filter(x => x < v).length / Math.max(1, a.length - 1) * 100 : null; }
+function renderCard() {
+  const r = sel, same = R.filter(x => x.type === r.type);
+  const exp = ['CT', 'MRI', 'MAMMO'].map(k => { const m = r[k]; if (!m) return ''; return `<tr><td>${EQ[k]}</td><td class="n">${fmt(m.obs, 0)}</td><td class="n">${fmt(m.exp1, 1)}</td><td>${vtag(m.verdict1, m.ratio1)}</td><td class="n">${fmt(m.exp, 1)}</td><td>${vtag(m.verdict, m.ratio)}</td></tr>`; }).join('');
+  const axes = [
+    ['인력 역량', [['doc_p', '인구 1천 명당 의사', 2, '명'], ['spec_p', '인구 10만 명당 전문의', 0, '명'], ['staffed_p', '인력 보정 CT+MRI', 1, '대']]],
+    ['기관 구성과 집중도', [['gen', '상급종합·종합병원', 0, '곳'], ['beds_p', '인구 1천 명당 병상', 1, '개'], ['big_ratio', '대형병원 비율', 2, '%'], ['ct_orgs', 'CT 보유기관', 0, '곳'], ['hhi_ct', 'CT 집중도(HHI)', 0, '']]],
+    ['재정과 수요', [['fiscal', '재정자립도', 1, '%'], ['old65', '65세 이상 비율', 1, '%']]]
+  ].map(([h, rows]) => `<h4>${h}</h4>` + rows.map(([k, l, d, u]) => {
+    const v = r[k], p = pct(k, v, R), ps = pct(k, v, same);
+    return `<span>${l}</span><div class="bar" title="전국 백분위 ${fmt(p, 0)}, ${esc(r.type)} 안 ${fmt(ps, 0)}">${ps == null ? '' : `<s style="width:${ps}%"></s>`}${p == null ? '' : `<i style="left:calc(${p}% - 1px)"></i>`}</div><span class="num">${fmt(v, d)}${u}</span>`;
+  }).join('')).join('');
+  $('#card').innerHTML = `<h2>${esc(r.full)}</h2><span class="chip">${esc(r.kind)}</span><span class="chip">${esc(r.type)}</span>${r.capital ? '<span class="chip">수도권</span>' : ''}${r.health_center ? '<span class="chip">보건의료원 있음</span>' : ''}
+    <div class="kv"><div><b>${fmt(r.ct, 0)}</b><span>CT 대</span></div><div><b>${fmt(r.mri, 0)}</b><span>MRI 대</span></div><div><b>${fmt(r.mammo, 0)}</b><span>유방촬영 대</span></div><div><b>${fmt(r.pop / 1e4, 1)}만</b><span>인구</span></div></div>
+    ${r.pop < SMALL ? '<p class="warn">인구가 5만 명 미만이라 장비 1대 차이로 인구 대비 지표와 공급률이 크게 변합니다.</p>' : ''}
+    <h3>실제 대 기대 보유량</h3>
+    <div class="scroll"><table style="font-size:14px;margin-bottom:16px"><thead><tr><th>장비</th><th class="n">실제</th><th class="n">수요 기준</th><th>판정</th><th class="n">인프라 기준</th><th>판정</th></tr></thead><tbody>${exp}</tbody></table></div>
+    <h3>의료 인프라</h3><div class="pc">${axes}</div>
+    <p class="note" style="margin-top:10px">세로 눈금은 전국 226개 시군구 중 위치(백분위), 옅은 막대는 같은 ${esc(r.type)} 안에서의 위치입니다.</p>`;
+}
+function renderCompare() {
+  const r = sel, nb = r.nb.map(c => byCode.get(c)).filter(Boolean), a = access(r), k = metric.k;
+  const list = [r, ...nb].filter(x => get(x, k) != null).sort((x, y) => get(y, k) - get(x, k));
+  const max = Math.max(...list.map(x => get(x, k)), 1e-9);
+  const natM = median(R.map(x => get(x, k))), typM = median(R.filter(x => x.type === r.type).map(x => get(x, k)));
+  const jong = (r.name.charCodeAt(r.name.length - 1) - 0xAC00) % 28 > 0;
+  $('#cmpTitle').textContent = `${r.full}${jong ? '과' : '와'} 맞닿은 지역`;
+  $('#cmpNote').textContent = r.nb_kind === 'nearest' ? '육지로 맞닿은 시군구가 없어 중심점이 가장 가까운 3곳과 비교합니다.' : `행정구역 경계가 맞닿은 ${nb.length}개 시군구와 비교합니다.`;
+  $('#cmpMetric').textContent = `${metric.label}${metric.unit ? ` (${metric.unit})` : ''}`;
+  $('#cmpRows').innerHTML = list.map(x => `<span${x === r ? ' style="font-weight:700"' : ''}>${esc(x.sido)} ${esc(x.name)}</span><div><div class="b${x === r ? ' me' : ''}" style="width:${Math.max(1, get(x, k) / max * 100)}%"></div></div><span class="v">${fmt(get(x, k), metric.d)}</span>`).join('')
+    + `<span class="ref">전국 중앙값 ${fmt(natM, metric.d)} · ${esc(r.type)} 중앙값 ${fmt(typM, metric.d)}</span>`;
+  const [t, d, w] = ACC[a.k];
+  $('#cmpVerdict').innerHTML = `<div class="verdict${w ? ' w' : ''}"><b style="font-size:20px">${t}</b><p style="margin:6px 0 0">${d}</p></div>
+    <div class="figs"><div class="fg"><b>${fmt(r.ctmri_p, 1)}</b><span>지역 안, 인구 10만 명당 CT+MRI</span></div><div class="fg"><b>${fmt(a.around, 1)}</b><span>맞닿은 지역 전체</span></div><div class="fg"><b>${fmt(natMed, 1)}</b><span>전국 중앙값</span></div></div>`;
+}
+function select(code, scroll) {
+  sel = byCode.get(code); if (!sel) return;
+  renderCard(); renderCompare(); mark();
+  try { history.replaceState(null, '', '#r' + code); } catch (e) {}
+  if (scroll) $('#atlas').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+}
+
+function renderGaps() {
+  const t = $('#typeF').value, rk = basis === 1 ? 'ratio1' : 'ratio', ek = basis === 1 ? 'exp1' : 'exp', vk = basis === 1 ? 'verdict1' : 'verdict';
+  const rows = R.filter(r => r[eq] && r[eq][rk] != null && (!t || r.type === t)).sort((a, b) => a[eq][rk] - b[eq][rk]);
+  $('#gapTable tbody').innerHTML = rows.slice(0, shown).map(r => {
+    const m = r[eq], a = ACC[access(r).k];
+    const other = basis === 1 ? vtag(m.verdict, m.ratio) : vtag(m.verdict1, m.ratio1);
+    return `<tr tabindex="0" data-c="${r.code}"><td>${esc(r.full)}${r.pop < SMALL ? '*' : ''}</td><td class="hide-s">${esc(r.type)}</td><td class="n">${fmt(m.obs, 0)}</td><td class="n">${fmt(m[ek], 1)}</td><td class="n${m[rk] < 0.8 ? ' bad' : ''}">${fmt(m[rk], 2)}</td><td>${vtag(m[vk], m[rk])}</td><td class="hide-s">${other}</td><td${a[2] ? ' class="bad"' : ''}>${a[0]}</td></tr>`;
+  }).join('');
+  $('#more').hidden = rows.length <= shown;
+  $('#more').textContent = `더 보기 (${rows.length - shown}곳 남음)`;
+}
+
+function headline() {
+  const cnt = k => R.filter(r => access(r).k === k).length;
+  const sig1 = R.filter(r => r.CT?.verdict1 === '과소' || r.MRI?.verdict1 === '과소'), sigM = R.filter(r => r.MAMMO?.verdict1 === '과소');
+  const ruralCT = median(R.filter(r => r.type === '초고령농어촌형').map(r => r.ctmri_p)), metroCT = median(R.filter(r => r.type === '대도시형').map(r => r.ctmri_p));
+  $('#figs').innerHTML = [
+    [`${cnt('blind')}곳`, '광역 사각지대 후보: 지역 안과 주변 모두 부족'],
+    [`${sig1.length}곳`, '수요 기준으로 CT나 MRI가 유의하게 부족: ' + sig1.map(r => r.full).join(', ')],
+    [`${sigM.length}곳`, '수요 기준으로 유방촬영장치가 유의하게 부족: ' + sigM.map(r => r.full).join(', ')],
+    [`${fmt(ruralCT, 1)} / ${fmt(metroCT, 1)}`, '인구 10만 명당 CT+MRI 중앙값, 초고령농어촌형 / 대도시형']
+  ].map(([b, s]) => `<div class="fg"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+}
+
+function renderStaticHyp() {
+  const h1 = META.h1, eqName = k => EQ[k];
+  $('#h1').innerHTML = `<span class="tag ok">지지</span><h3>가설 1. 인구 수요를 통제해도 의료 인프라가 장비 보유량을 추가로 설명한다</h3>
+    <p>CT, MRI, 유방촬영장치 모두 인프라 변수를 더한 M2가 수요만 넣은 M1보다 크게 나았습니다. 유방촬영장치는 의사 밀도를 더한 M3에서 더 나아지지 않았습니다.</p>
+    <div class="scroll"><table><thead><tr><th>장비</th><th class="n">AIC M1</th><th class="n">M2</th><th class="n">M3</th><th class="n">우도비 χ²</th><th class="n">p</th></tr></thead><tbody>${h1.map(t => `<tr><td>${eqName(t.eq)}</td><td class="n">${fmt(t.aic['M1_수요'], 1)}</td><td class="n">${fmt(t.aic['M2_인프라'], 1)}</td><td class="n">${fmt(t.aic['M3_인력'], 1)}</td><td class="n">${fmt(t.lr, 1)} (df ${t.df})</td><td class="n">${pfmt(t.p)}</td></tr>`).join('')}</tbody></table></div>
+    <h3 style="margin-top:14px;font-size:15px">M2 인프라 변수의 발생률비(IRR)</h3>
+    <div class="scroll"><table><thead><tr><th>변수</th>${h1.map(t => `<th class="n">${eqName(t.eq)}</th>`).join('')}</tr></thead><tbody>${h1[0].irr.map((v, i) => `<tr><td>${esc(v.var)}</td>${h1.map(t => { const x = t.irr[i]; return `<td class="n">${fmt(x.irr, 2)}${x.p < 0.05 ? '' : ' (ns)'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="note" style="margin-top:8px">IRR은 변수 1단위(종합병원급 수와 병원·의원 밀도는 로그 1단위, 병상은 1천 명당 1개) 증가 시 기대 대수의 배율이며, ns는 p ≥ 0.05입니다. 장비 대부분이 종합병원급에 있어 종합병원급 수의 효과는 일부 기계적입니다.</p>`;
+  const h2 = META.h2, sig = h2.some(x => x.gini_diff_ci[0] > 0), part = !sig && h2.some(x => x.cv_diff_ci[0] > 0);
+  $('#h2').innerHTML = `<span class="tag ${sig ? 'ok' : part ? '' : 'no'}">${sig ? '지지' : part ? '부분 지지 (변이계수만)' : '현재 정의로는 지지되지 않음'}</span><h3>가설 2. 인력을 반영하면 불평등도가 더 커진다</h3>
+    <p>인구 10만 명당 CT+MRI(A)와 인력 보정 CT+MRI(B)의 불평등도입니다. 지니계수 차이의 95% 신뢰구간은 0을 포함해 유의하지 않았습니다. 하위 25% 기준의 변이계수만 유의하게 커졌습니다.</p>
+    <div class="scroll"><table><thead><tr><th>보정 기준</th><th class="n">지니 A</th><th class="n">지니 B</th><th class="n">차이 95% CI</th><th class="n">변이계수 A→B</th><th class="n">차이 95% CI</th></tr></thead><tbody>${h2.map(x => `<tr><td>${esc(x.label)}</td><td class="n">${fmt(x.gini_a, 3)}</td><td class="n">${fmt(x.gini_b, 3)}</td><td class="n">${fmt(x.gini_diff_ci[0], 3)} ~ ${fmt(x.gini_diff_ci[1], 3)}</td><td class="n">${fmt(x.cv_a, 2)}→${fmt(x.cv_b, 2)}</td><td class="n">${fmt(x.cv_diff_ci[0], 3)} ~ ${fmt(x.cv_diff_ci[1], 3)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="note" style="margin-top:8px">시군구 부트스트랩 ${fmt(META.n_boot, 0)}회. 전문의 전체 수로 보정해 할인 폭이 작습니다(중앙값 기준 할인 계수의 지역 중앙값 ${fmt(median(R.map(r => r.staff_factor)), 2)}). 영상의학과 전문의 자료로 다시 검증할 필요가 있습니다.</p>`;
+  const rowsT = TYPES.map(t => { const g = R.filter(r => r.type === t); return {t, n: g.length, img: median(g.map(r => r.ctmri_p)), fis: median(g.map(r => r.fiscal)), old: median(g.map(r => r.old65)), rF: spearman(g.map(r => r.ctmri_p), g.map(r => r.fiscal)), rO: spearman(g.map(r => r.ctmri_p), g.map(r => r.old65))}; });
+  $('#h3').innerHTML = `<span class="tag">분석 예정</span><h3>가설 3. 지역유형마다 결정요인이 다르고, 초고령농어촌형은 재정자립도의 영향이 더 크다</h3>
+    <p>상호작용항 음이항 모형으로 검증할 예정입니다. 아래는 유형별 기술 통계와 순위상관입니다.</p>
+    <div class="scroll"><table><thead><tr><th>유형</th><th class="n">지역</th><th class="n">CT+MRI/10만</th><th class="n">재정자립도</th><th class="n">ρ 재정</th><th class="n">ρ 고령</th></tr></thead><tbody>${rowsT.map(x => `<tr><td>${x.t}</td><td class="n">${x.n}</td><td class="n">${fmt(x.img, 1)}</td><td class="n">${fmt(x.fis, 1)}%</td><td class="n">${fmt(x.rF, 2)}</td><td class="n">${fmt(x.rO, 2)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="note" style="margin-top:8px">ρ는 인구 10만 명당 CT+MRI와 재정자립도, 65세 이상 비율의 스피어만 순위상관입니다. 인구 규모 등을 통제하지 않은 값이라 가설 검증이 아닙니다.</p>`;
+}
+function renderH4() {
+  const cls = R.map(r => ({r, k: access(r).k}));
+  const tab = TYPES.map(t => { const g = cls.filter(x => x.r.type === t); return {t, n: g.length, c: Object.fromEntries(ACC_ORDER.map(k => [k, g.filter(x => x.k === k).length]))}; });
+  const N = R.length, B = cls.filter(x => x.k === 'blind').length;
+  let chi = 0; tab.forEach(x => { const o = [x.c.blind, x.n - x.c.blind], e = [x.n * B / N, x.n * (N - B) / N]; o.forEach((v, i) => { if (e[i] > 0) chi += (v - e[i]) ** 2 / e[i]; }); });
+  const p = Math.exp(-chi / 2);
+  const under = R.filter(r => (r.CT && r.CT.ratio1 < 0.8) || (r.MRI && r.MRI.ratio1 < 0.8)), dep = under.filter(r => access(r).k === 'dep').length;
+  const share = under.length ? dep / under.length * 100 : 0, rural = tab.find(x => x.t === '초고령농어촌형');
+  const ruralShare = B ? rural.c.blind / B * 100 : 0, ok = share >= 30 && ruralShare > 50 && p < 0.05;
+  $('#h4').innerHTML = `<span class="tag ${ok ? 'ok' : 'no'}">${ok ? '지지' : '부분 지지 또는 미지지'}</span><h3>가설 4. 과소공급 지역 상당수는 주변 의존형이고, 광역 사각지대는 초고령농어촌형에 몰린다</h3>
+    <p>CT나 MRI의 수요 기준 공급률이 0.8 미만인 ${under.length}곳 중 <b>${dep}곳(${fmt(share, 0)}%)</b>이 주변 의존형으로 재분류됩니다. 광역 사각지대 후보 ${B}곳 중 <b>${rural.c.blind}곳(${fmt(ruralShare, 0)}%)</b>이 초고령농어촌형입니다.</p>
+    <div class="scroll"><table><thead><tr><th>유형</th>${ACC_ORDER.map(k => `<th class="n">${ACC[k][0]}</th>`).join('')}</tr></thead><tbody>${tab.map(x => `<tr><td>${x.t}</td>${ACC_ORDER.map(k => `<td class="n${k === 'blind' && x.c[k] ? ' bad' : ''}">${x.c[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="note" style="margin-top:8px">지역유형과 광역 사각지대 여부의 카이제곱 검정: χ² = ${fmt(chi, 1)}, df 2, ${pfmt(p)}. 칸 기대빈도가 5 미만이면 Fisher 정확검정으로 확인해야 합니다. 판정 기준: 부족 ${Math.round(TH.low * 100)}%, 거점 ${Math.round(TH.hub * 100)}%. 지지로 보는 조건(재분류 30% 이상, 초고령농어촌형 비중 50% 초과, p &lt; 0.05)은 팀에서 확정해야 할 잠정 규칙입니다.</p>`;
+}
+function rerunAccess() { headline(); renderGaps(); renderH4(); if (sel) renderCompare(); $('#thLowV').textContent = Math.round(TH.low * 100) + '%'; $('#thHubV').textContent = Math.round(TH.hub * 100) + '%'; }
+
+(async () => {
+  try {
+    [R, META] = [await loadJSON('data/regions.json', '지역 지표'), await loadJSON('data/meta.json', '검증 결과')];
+    geo = await loadJSON('data/sigungu.json', '지도 경계');
+  } catch (e) { $('#load').textContent = '데이터를 불러오지 못했습니다: ' + e.message; return; }
+  $('#load').remove();
+  byCode = new Map(R.map(r => [r.code, r]));
+  natMed = median(R.map(r => r.ctmri_p));
+  $('#asof').textContent = '자료 기준: 장비·의료기관·의료인력 2025년 4분기, 주민등록인구 2025년 12월, 재정자립도 2025 회계연도.';
+  $('#dataList').innerHTML = META.dates.map(d => `<li>${esc(d.name)}: ${esc(d.src)}, ${esc(d.as_of)}</li>`).join('');
+  $('#metric').innerHTML = METRICS.map(m => `<option value="${m.k}">${esc(m.label)}</option>`).join('');
+  $('#names').innerHTML = R.map(r => `<option value="${esc(r.full)}">`).join('');
+  $('#eqSeg').innerHTML = Object.entries(EQ).map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === eq}">${l}</button>`).join('');
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem('imgMapState') || '{}'); } catch (e) {}
+  if (METRICS.some(m => m.k === saved.metric)) $('#metric').value = saved.metric;
+  if (saved.low >= 50 && saved.low <= 100) { TH.low = saved.low / 100; $('#thLow').value = saved.low; }
+  if (saved.hub >= 100 && saved.hub <= 200) { TH.hub = saved.hub / 100; $('#thHub').value = saved.hub; }
+  const save = () => { try { localStorage.setItem('imgMapState', JSON.stringify({metric: $('#metric').value, low: +$('#thLow').value, hub: +$('#thHub').value})); } catch (e) {} };
+  setMetric($('#metric').value); drawMap(); renderStaticHyp(); rerunAccess();
+  const fromHash = () => { const c = +location.hash.replace('#r', ''); return byCode.has(c) ? c : null; };
+  const first = fromHash() ?? (R.filter(r => r.CT?.verdict1 === '과소').sort((a, b) => a.CT.ratio1 - b.CT.ratio1)[0] || R[0]).code;
+  select(first);
+  window.addEventListener('hashchange', () => { const c = fromHash(); if (c) select(c); });
+  $('#metric').addEventListener('change', e => { setMetric(e.target.value); save(); });
+  $('#q').addEventListener('change', e => { const v = e.target.value.trim(); if (!v) return; const r = R.find(x => x.full === v) || R.find(x => x.full.includes(v) || x.name.includes(v)); if (r) { select(r.code); e.target.value = ''; } });
+  $('#thLow').addEventListener('input', e => { TH.low = +e.target.value / 100; rerunAccess(); save(); });
+  $('#thHub').addEventListener('input', e => { TH.hub = +e.target.value / 100; rerunAccess(); save(); });
+  $('#eqSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; eq = b.dataset.k; shown = 25; $('#eqSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderGaps(); });
+  $('#basisSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; basis = +b.dataset.b; shown = 25; $('#basisSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderGaps(); });
+  $('#typeF').addEventListener('change', () => { shown = 25; renderGaps(); });
+  $('#more').addEventListener('click', () => { shown += 50; renderGaps(); });
+  const pick = e => { const tr = e.target.closest('tr[data-c]'); if (tr) select(+tr.dataset.c, true); };
+  $('#gapTable tbody').addEventListener('click', pick);
+  $('#gapTable tbody').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); } });
+  const mapObserver = new ResizeObserver(() => drawMap()); mapObserver.observe($('#map'));
+})();
+}
+</script>
+</body>
+</html>
