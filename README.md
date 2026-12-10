@@ -8,6 +8,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 .venv\Scripts\python.exe src\01_build_master.py              # pdata → data/processed/master_sigungu_226.csv
 .venv\Scripts\python.exe src\01b_build_boundary.py           # 행정동 경계 → pdata/geo/sigungu_226.geojson (지도용)
 .venv\Scripts\python.exe src\02_expected_equipment_model.py  # 기대 장비 수 모델 → outputs/expected_model/
+.venv\Scripts\python.exe src\04_hypothesis_tests.py          # 가설 H1~H4 검정 → outputs/hypothesis/report.md (부트스트랩 포함 약 6분)
 ```
 
 `01b`는 원본 경계 파일이 필요합니다(35MB라 git 제외). 처음 한 번 받아 두세요:
@@ -25,6 +26,14 @@ New-Item -ItemType Directory -Force pdata\geo\raw; curl.exe -L -o pdata\geo\raw\
 - 사양: M1 수요(인구·고령화·지역특성) → **M2 인프라(주 사양, +종합병원급·병원/의원 밀도)** → M3 인력(+의사 밀도)
 - 판정: 음이항 기대분포에서 P(Y≤실제)<0.05 → 과소, P(Y≥실제)<0.05 → 과잉
 - 결과: `outputs/expected_model/dashboard.html` (`.claude/launch.json`의 `dashboard`로 로컬 서버 실행 후 열기)
+
+## 04 가설 검정 (CT, MRI, 유방촬영)
+
+- H1: 음이항 M1(수요) vs M2(+인프라) 우도비 검정
+- H2: 지니·변이계수, 인구 10만당 vs 실제÷기대(M2) — 지역 부트스트랩 1000회(모형 재적합)
+- H3: 4개 변수(인구·고령·재정자립도·종합병원급 유무) × 지역유형 상호작용 LR 검정
+- H4: 초고령 농어촌형(81개) 표준화 계수(계수×SD) 차이 부트스트랩
+- 결과 요약: `outputs/hypothesis/report.md`, 세부 표는 같은 폴더의 CSV
 
 선택 입력 (파일을 넣으면 자동 반영)
 - `pdata/추가변수_시군구.csv`: `시도, 시군구, 병상수, 면적_km2, 인구감소지역(0/1)` 중 일부
