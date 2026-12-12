@@ -482,7 +482,9 @@ function initSearch() {
 // ---------------------------------------------------------------- 상세
 function select(id) {
   if (state.id !== id) state.add = 1;
-  state.id = id; history.replaceState(null, '', '#' + id);
+  state.id = id;
+  // htmlpreview 등 다른 주소로 감싸 열면 주소 변경이 막히므로, 실패해도 화면 갱신은 계속
+  try { history.replaceState(null, '', location.href.split('#')[0] + '#' + id); } catch (e) {}
   renderMap(); renderDetail(); renderNational(); paintCatch();
   if (window.innerWidth < 980) $('#detail').scrollIntoView({behavior: 'smooth'});
 }
