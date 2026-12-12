@@ -137,6 +137,25 @@ tr.click:hover td{background:var(--bg)}
 .dots{display:inline-flex;gap:4px}
 .research+.research{padding-top:0}
 footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;color:var(--sub);font-size:13px}
+/* 보완 분석: 생활권 재판정 */
+.cbadge{font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--mid-bg);color:var(--sub)}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 16px}
+.why div{background:var(--bg);border-radius:10px;padding:12px 14px;font-size:14px}
+.why b{display:block;margin-bottom:4px}
+#cMapWrap svg{width:100%;height:auto;display:block;max-height:62vh}
+#cMapWrap path{stroke:#fff;stroke-width:.6;cursor:pointer}
+#cMapWrap path:hover{stroke:var(--ink);stroke-width:1.4}
+#cMapWrap path.concern{stroke:var(--ink);stroke-width:2}
+#cMapWrap path.sel{stroke:var(--ink);stroke-width:3}
+#cMapWrap path.dim{opacity:.25}
+.clegend{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:8px}
+.clegend button{border:1px solid transparent;background:none;font:inherit;font-size:12px;color:var(--sub);padding:3px 6px;border-radius:7px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.clegend button:hover{background:var(--bg)}
+.clegend button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:700}
+.clegend .sw{display:inline-block;width:11px;height:11px;border-radius:3px}
+.ok3{color:#2d7a3e;font-weight:700;letter-spacing:1px}
+.ok2{color:var(--sub);letter-spacing:1px}
+@media(max-width:980px){.why{grid-template-columns:1fr}}
 @media(max-width:980px){.nat-grid{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}main{grid-template-columns:1fr}.left{position:static}.kv{grid-template-columns:repeat(3,1fr)}.hyps{grid-template-columns:1fr}}
 @media(max-width:620px){header,.bar,main,.research,.wide,footer{padding-left:16px;padding-right:16px}.eqs{grid-template-columns:1fr}.kv{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -217,6 +236,43 @@ footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;color:var(--sub);font-
   </div>
 </section>
 
+<section class="research" id="catch">
+  <div class="card">
+    <h2 id="cTitle">보완 분석: 생활권(30km)으로 다시 본 과소 지역</h2>
+    <p class="muted" style="margin-top:-6px">가설 검정이 아니라, 위 판정의 한계를 확인하는 <b>민감도 분석</b>입니다. 위쪽 장비 선택을 따라 바뀝니다. 자세한 내용은 <code>docs/한계와_보완.md</code></p>
+    <div class="why">
+      <div><b>① 행정구역 경계의 한계</b>지금까지의 판정은 시군구 경계 안 장비만 셉니다. 옆 시군구 병원을 쉽게 이용할 수 있으면 실제 부족은 작을 수 있습니다.</div>
+      <div><b>② 인프라 모형(M2)의 한계</b>M2는 병원이 없는 지역을 "병원이 없으니 장비도 적은 게 당연"하다고 보고 기대 수준으로 판정합니다. H2에서 인프라를 반영하면 격차가 줄어 보인 이유이기도 합니다.</div>
+      <div><b>③ 작은 군의 검정력 한계</b>기대 대수가 1~2대인 군은 0대여도 우연의 범위라 '유의하게 적음'이 나오지 않습니다. 기대 수준이 곧 문제없음은 아닙니다.</div>
+    </div>
+    <div class="explain" style="margin:0 0 16px"><b>방법</b> — 행정동 인구를 출발점으로, 30km 안 의료기관의 장비를 그 반경 안 인구와 비례해 나눠 갖는다고 보고(2SFCA) 시군구별 '생활권 장비'를 계산했습니다. 다리가 없는 섬 주민은 같은 섬 안 기관만 이용합니다.
+      기준 기대 대수는 <b>수요 모형(M1)</b>입니다(②의 이유로 M2를 쓰면 병원 없는 지역이 묻힘). 따라서 아래 '행정구역 판정'은 위쪽 지도의 판정(M2)과 다를 수 있습니다.
+      생활권 정의를 세 가지(30km 균등 · 거리감쇠 · 상급종합병원만 100km)로 바꿔 결과가 유지되는지도 확인했습니다.</div>
+    <div class="tiles" id="cTiles"></div>
+    <div class="nat-grid" style="margin-top:12px">
+      <div><h3>행정구역 → 생활권, 판정 변화</h3><div id="cMapWrap"></div>
+        <div class="clegend" id="cLegend"></div>
+        <p class="muted">굵은 테두리 = 관심 지역. 범례를 누르면 그 분류만 강조, 지역을 누르면 위의 지역 상세가 열립니다.</p></div>
+      <div><h3 id="cChTitle">판정이 바뀐 지역</h3>
+        <div class="scroll" style="max-height:520px"><table id="cChanged"></table></div>
+        <p class="muted">세 방식 = 30km 균등 · 거리감쇠 · 상급종합 100km 중 같은 분류가 나온 수. <span class="ok3">✓✓✓</span>이면 생활권을 어떻게 정의해도 결론이 같습니다.</p></div>
+    </div>
+    <h3 id="cConTitle" style="margin-top:22px">관심 지역</h3>
+    <p class="muted" id="cConNote" style="margin-top:0"></p>
+    <div class="scroll" style="max-height:none"><table id="cConcern"></table></div>
+    <div class="explain" id="cCommon"></div>
+    <div class="hyps" style="margin-top:16px">
+      <div><h3>해석</h3><ul class="muted" id="cRead" style="padding-left:18px;margin:0"></ul></div>
+      <div><h3>이 분석의 한계</h3><ul class="muted" style="padding-left:18px;margin:0">
+        <li>직선거리 기준입니다. 섬은 보정했지만 산간 지역은 실제 도로 이동보다 접근성이 후하게 계산되어, 실제로는 더 취약할 수 있습니다.</li>
+        <li>30km 생활권은 상급종합병원으로 가는 장거리 이동을 반영하지 못합니다. 상급종합병원만 100km로 바꿔도 주요 분류(거점 역할·인접 보완)는 유지되었습니다.</li>
+        <li>관외 유출률은 장비별 이용이 아니라 전체 진료비(입원+외래) 기준입니다. 일반구를 합친 12개 시는 같은 시 안 이동도 관외로 잡혀 과대 추정되므로 순유입배수를 함께 봅니다.</li>
+        <li>관심 지역은 226개 시군구의 사분위수로 정한 상대 기준입니다. 통계 검정이나 절대적인 부족 기준(인구 몇 명당 1대)이 아닙니다.</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
 <footer>
   <p><b>기대 대수</b>는 인구 규모·고령인구 비율·재정자립도·지역 특성(수요)과 종합병원급 기관·병원·의원 밀도·병상(인프라)을 넣은 음이항 회귀 모형(M2)으로 계산했습니다.
   <b>과소/과잉</b>은 그 기대 분포에서 실제 대수가 나올 확률이 5% 미만인 경우입니다. 이는 '이 정도 조건이면 보통 이만큼 있다'는 비교이며, 적정 수급 기준을 뜻하지 않습니다.</p>
@@ -226,6 +282,7 @@ footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;color:var(--sub);font-
 <div class="tip" id="tip"></div>
 
 <script src="data.js"></script>
+<script src="catchment.js"></script>
 <script>
 const D = window.APP_DATA;
 const EQ = D.equip;                       // {ct:'CT', mri:'MRI', mammo:'유방촬영'}
@@ -276,7 +333,7 @@ function renderSeg() {
   $('#eqSeg').innerHTML = EQK.map(k => `<button aria-pressed="${k === state.eq}" data-k="${k}">${EQ[k]}</button>`).join('');
   $('#eqSeg').querySelectorAll('button').forEach(b => b.onclick = () => setEq(b.dataset.k));
 }
-function setEq(k) { state.eq = k; renderSeg(); renderMap(); renderGap(); renderDetail(); renderNational(); renderList(); }
+function setEq(k) { state.eq = k; renderSeg(); renderMap(); renderGap(); renderDetail(); renderNational(); renderList(); renderCatch(); }
 
 // ---------------------------------------------------------------- 전국 현황
 function renderNational() {
@@ -426,7 +483,7 @@ function initSearch() {
 function select(id) {
   if (state.id !== id) state.add = 1;
   state.id = id; history.replaceState(null, '', '#' + id);
-  renderMap(); renderDetail(); renderNational();
+  renderMap(); renderDetail(); renderNational(); paintCatch();
   if (window.innerWidth < 980) $('#detail').scrollIntoView({behavior: 'smooth'});
 }
 
@@ -654,14 +711,114 @@ function renderHyp() {
   $('#limits').innerHTML = (H.limits || []).map(t => `<li>${esc(t)}</li>`).join('');
 }
 
+// ---------------------------------------------------------------- 보완 분석: 생활권 재판정
+const C = window.CATCH_DATA || null;
+const NAME2ID = Object.fromEntries(D.regions.map(r => [r.full, r.id]));
+// 분류 순서·색 (행정구역 판정 → 30km 생활권 판정)
+const CCAT = [
+  ['여전히 과소', '#8f2a17', '경계 안으로도, 생활권으로도 기대보다 적음'],
+  ['숨은 과소', '#c4472f', '경계 안은 기대 수준이지만 주변과 나눠 쓰면 부족'],
+  ['빠짐 (인접 지역이 보완)', '#eba899', '경계 안은 적지만 가까운 이웃 지역 장비로 메워짐'],
+  ['변화 없음 (적정)', '#e4e2dc', '두 기준 모두 기대 수준'],
+  ['거점 역할 (주변과 나눠 씀)', '#a9c4e4', '경계 안은 많지만 주변 인구와 나눠 쓰면 기대 수준'],
+  ['숨은 과잉', '#2f6fb0', '경계 안은 기대 수준이지만 주변 장비까지 쓰면 많음'],
+  ['여전히 과잉', '#1d4a7a', '경계 안으로도, 생활권으로도 기대보다 많음'],
+];
+const CCOL = Object.fromEntries(CCAT.map(([k, c]) => [k, c]));
+const cShort = s => String(s).split(' (')[0];
+let cFilter = null;
+function quantile(arr, q) {   // pandas 기본(선형 보간)과 같은 방식
+  const a = arr.filter(v => v != null).sort((x, y) => x - y), p = (a.length - 1) * q, i = Math.floor(p);
+  return a[i] + (a[Math.min(i + 1, a.length - 1)] - a[i]) * (p - i);
+}
+function buildCatchMap() {
+  const m = D.map, tip = $('#tip');
+  $('#cMapWrap').innerHTML = `<svg viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="생활권 재판정 지도">` +
+    Object.entries(m.paths).map(([id, d]) => `<path data-id="${id}" d="${d}"/>`).join('') + '</svg>';
+  $('#cMapWrap').querySelectorAll('path').forEach(p => {
+    p.onclick = () => { select(p.dataset.id); window.scrollTo({top: $('main').offsetTop - 70, behavior: 'smooth'}); };
+    p.onmousemove = ev => {
+      const r = R[p.dataset.id], c = C[state.eq].find(x => x.name === r.full);
+      tip.innerHTML = c ? `<b>${esc(r.full)}</b> · ${esc(cShort(c.cat))}<br>${EQ[state.eq]} 관내 ${fmt(c.n)}대 / 수요 기대 ${fmt(c.exp, 1)}대 · 생활권 ${fmt(c.c30, 1)}대${c.concern ? '<br>■ 관심 지역' : ''}` : esc(r.full);
+      tip.style.display = 'block'; tip.style.left = ev.clientX + 12 + 'px'; tip.style.top = ev.clientY + 12 + 'px';
+    };
+    p.onmouseleave = () => tip.style.display = 'none';
+  });
+}
+function paintCatch() {
+  if (!C) return;
+  const by = Object.fromEntries(C[state.eq].map(c => [NAME2ID[c.name], c]));
+  const svg = $('#cMapWrap svg'); if (!svg) return;
+  svg.querySelectorAll('path').forEach(p => {
+    const c = by[p.dataset.id];
+    p.style.fill = c ? (CCOL[c.cat] || '#cfcdc6') : '#f0eee8';
+    p.classList.toggle('concern', !!(c && c.concern));
+    p.classList.toggle('dim', !!(cFilter && (!c || c.cat !== cFilter)));
+    p.classList.toggle('sel', p.dataset.id === state.id);
+  });
+  // 굵은 테두리가 가려지지 않도록 관심 지역·선택 지역을 맨 위로
+  svg.querySelectorAll('path.concern').forEach(p => svg.appendChild(p));
+  const sel = svg.querySelector('path.sel'); if (sel) svg.appendChild(sel);
+}
+function renderCatch() {
+  if (!C) { $('#catch').style.display = 'none'; return; }
+  const k = state.eq, rows = C[k], name = EQ[k];
+  const cnt = c => rows.filter(r => r.cat === c).length;
+  const con = rows.filter(r => r.concern).sort((a, b) => a.ratio - b.ratio);
+  $('#cTitle').textContent = `보완 분석: 생활권(30km)으로 다시 본 과소 지역 — ${name}`;
+  $('#cTiles').innerHTML = `
+    <div><b class="num" style="color:var(--low)">${con.length}곳</b><span>관심 지역 (생활권으로 봐도 취약, 통계 판정은 기대 수준)</span></div>
+    <div><b class="num">${cnt('빠짐 (인접 지역이 보완)')}곳</b><span>경계 안 부족이 이웃 지역으로 메워짐</span></div>
+    <div><b class="num">${cnt('거점 역할 (주변과 나눠 씀)')}곳</b><span>경계 안 '많음'이 주변 몫이었던 거점</span></div>
+    <div><b class="num">${cnt('숨은 과소') + cnt('여전히 과소')}곳</b><span>생활권 기준으로 기대보다 유의하게 적음</span></div>`;
+  // 범례 (누르면 그 분류만 강조)
+  const present = CCAT.filter(([c]) => cnt(c) > 0);
+  if (cFilter && !cnt(cFilter)) cFilter = null;
+  $('#cLegend').innerHTML = present.map(([c, col, d]) => `<button data-c="${esc(c)}" aria-pressed="${cFilter === c}" title="${esc(d)}"><span class="sw" style="background:${col}"></span>${esc(cShort(c))} ${cnt(c)}</button>`).join('');
+  $('#cLegend').querySelectorAll('button').forEach(b => b.onclick = () => { cFilter = cFilter === b.dataset.c ? null : b.dataset.c; renderCatch(); });
+  paintCatch();
+  // 판정이 바뀐 지역
+  const order = Object.fromEntries(CCAT.map(([c], i) => [c, i]));
+  const ch = rows.filter(r => r.cat !== '변화 없음 (적정)' && (!cFilter || r.cat === cFilter)).sort((a, b) => order[a.cat] - order[b.cat] || a.ratio - b.ratio);
+  const okN = r => r.m.filter(x => x === r.cat).length;
+  $('#cChTitle').textContent = `판정이 바뀐 지역 (${ch.length}곳)`;
+  $('#cChanged').innerHTML = `<thead><tr><th>지역</th><th>분류</th><th>행정 → 생활권</th><th class="n">관내 / 기대</th><th class="n">생활권</th><th class="n">순유입</th><th class="n">세 방식</th></tr></thead><tbody>` +
+    (ch.map(r => { const n = okN(r);
+      return `<tr class="click" data-id="${NAME2ID[r.name] || ''}" title="${esc(r.m.map(cShort).join(' / '))}"><td>${esc(r.name)}</td><td><span class="cbadge" style="background:${CCOL[r.cat]};color:${['#8f2a17','#c4472f','#2f6fb0','#1d4a7a'].includes(CCOL[r.cat]) ? '#fff' : 'var(--ink)'}">${esc(cShort(r.cat))}</span></td>
+        <td class="muted">${esc(r.vAdm)} → ${esc(r.vDist)}</td><td class="n">${fmt(r.n)} / ${fmt(r.exp, 1)}</td><td class="n">${fmt(r.c30, 1)}</td><td class="n">${fmt(r.net, 2)}배</td>
+        <td class="n"><span class="${n === 3 ? 'ok3' : 'ok2'}">${'✓'.repeat(n)}${'·'.repeat(3 - n)}</span></td></tr>`; }).join('') || '<tr><td class="muted" colspan="7">없음</td></tr>') + '</tbody>';
+  // 관심 지역
+  const q = {r: quantile(rows.map(r => r.ratio), .25), o: quantile(rows.map(r => r.out), .75), h: quantile(rows.map(r => r.hub), .75)};
+  $('#cConTitle').textContent = `관심 지역 — ${name} ${con.length}곳`;
+  $('#cConNote').innerHTML = `세 조건을 모두 만족: ① 생활권 장비 ÷ 수요 기대 ≤ ${fmt(q.r, 2)}배 (하위 25%) ② 관외 유출률 ≥ ${fmt(q.o, 1)}% (상위 25%) ③ 가장 가까운 다른 지역 거점까지 ≥ ${fmt(q.h, 1)}km (상위 25%). 모두 위쪽 통계 판정으로는 '기대 수준'이었던 곳입니다.`;
+  $('#cConcern').innerHTML = `<thead><tr><th>지역</th><th>유형</th><th class="n">관내 실제</th><th class="n">수요 기대</th><th class="n">생활권÷기대</th><th class="n">관외 유출률</th><th class="n">거점까지</th><th class="n">상급종합까지</th><th class="n">섬 인구</th><th>위쪽 판정(M2)</th></tr></thead><tbody>` +
+    con.map(r => { const id = NAME2ID[r.name], g = id ? R[id] : null;
+      return `<tr class="click" data-id="${id || ''}"><td>${esc(r.name)}</td><td class="muted">${g ? esc(g.type) : '–'}</td><td class="n">${fmt(r.n)}대</td><td class="n">${fmt(r.exp, 1)}대</td>
+        <td class="n" style="color:var(--low);font-weight:700">${fmt(r.ratio, 2)}배</td><td class="n">${fmt(r.out, 1)}%</td><td class="n">${fmt(r.hub, 1)}km</td><td class="n">${fmt(r.tert, 0)}km</td>
+        <td class="n">${r.island > 0 ? fmt(r.island, r.island < 10 ? 1 : 0) + '%' : '–'}</td><td><span class="badge b-${esc(r.vM2)}">${esc(VLABEL[r.vM2] || r.vM2)}</span></td></tr>`; }).join('') + '</tbody>';
+  document.querySelectorAll('#cChanged tr.click, #cConcern tr.click').forEach(t => t.onclick = () => { if (!t.dataset.id) return; select(t.dataset.id); window.scrollTo({top: $('main').offsetTop - 70, behavior: 'smooth'}); });
+  // 세 장비 공통 관심 지역
+  const sets = EQK.map(x => new Set(C[x].filter(r => r.concern).map(r => r.name)));
+  const common = [...sets[0]].filter(n => sets.every(s => s.has(n)));
+  $('#cCommon').innerHTML = `<b>CT·MRI·유방촬영 모두에서 관심 지역: ${common.length}곳</b> — ${common.map(esc).join(', ') || '없음'}. 장비 한 종류가 아니라 영상 진단 전반의 접근성이 취약한 곳으로, 우선 지원·광역 거점 연계를 검토할 대상입니다.`;
+  // 해석 (현재 장비 수치로 자동 작성)
+  const hubs = rows.filter(r => r.cat === '거점 역할 (주변과 나눠 씀)'), fill = rows.filter(r => r.cat === '빠짐 (인접 지역이 보완)');
+  const med = a => a.length ? quantile(a, .5) : null;
+  $('#cRead').innerHTML = [
+    hubs.length ? `<b>거점 역할 ${hubs.length}곳</b>(${hubs.map(r => esc(r.name)).join(', ')})의 '많음'은 주변 지역 몫입니다. 이 지역들의 순유입배수 중앙값은 ${fmt(med(hubs.map(r => r.net)), 1)}배로, 실제로 외지 환자를 받는 곳입니다.` : '',
+    fill.length ? `<b>인접 보완 ${fill.length}곳</b>(${fill.map(r => esc(r.name)).join(', ')})은 경계 안 장비는 적지만 가까운 이웃 지역으로 메워집니다. 관외 유출률 중앙값 ${fmt(med(fill.map(r => r.out)), 0)}%.` : '',
+    `<b>관심 지역 ${con.length}곳</b>은 모두 군 단위이고, 통계 판정으로는 드러나지 않던 곳입니다. 행정구역 판정의 '기대 수준'이 곧 '문제없음'은 아니라는 점을 보여 줍니다.`,
+  ].filter(Boolean).map(t => `<li>${t}</li>`).join('');
+}
+
 // ---------------------------------------------------------------- 시작
-renderSeg(); buildMap(); initSearch(); renderHyp(); renderGap();
+renderSeg(); buildMap(); initSearch(); renderHyp(); renderGap(); if (C) buildCatchMap();
 const start = location.hash.slice(1);
 state.id = R[start] ? start : (D.regions.find(r => r.name === '해남군') || D.regions[0]).id;
 $('#fSido').innerHTML = '<option value="">전체 시도</option>' + [...new Set(D.regions.map(r => r.sido))].map(s => `<option>${esc(s)}</option>`).join('');
 $('#fType').innerHTML = '<option value="">전체 지역유형</option>' + Object.keys(D.summary.typeStats).map(s => `<option>${esc(s)}</option>`).join('');
 $('#fSido').onchange = $('#fType').onchange = renderList;
-renderMap(); renderDetail(); renderNational(); renderList();
+renderMap(); renderDetail(); renderNational(); renderList(); renderCatch();
 $('#listTabs').querySelectorAll('button').forEach(b => b.onclick = () => { listTab = b.dataset.t; renderList(); });
 $('#mapMode').querySelectorAll('button').forEach(b => b.onclick = () => { state.mapMode = b.dataset.m; renderMap(); });
 $('#dlList').onclick = () => downloadTable($('#listTable'), `점검목록_${EQ[state.eq]}_${$('#listTabs [aria-pressed=true]').textContent}`);
