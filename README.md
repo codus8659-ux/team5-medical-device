@@ -9,7 +9,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 .venv\Scripts\python.exe src\01b_build_boundary.py           # 행정동 경계 → pdata/geo/sigungu_226.geojson (지도용)
 .venv\Scripts\python.exe src\02_expected_equipment_model.py  # 기대 장비 수 모델 → outputs/expected_model/
 .venv\Scripts\python.exe src\04_hypothesis_tests.py          # 가설 H1~H4 검정 → outputs/hypothesis/report.md (부트스트랩 포함 약 6분)
-.venv\Scripts\python.exe src\06_fetch_institution_detail.py  # (선택) API로 기관 응급실·진료시간 → pdata/기관상세_응급실_진료시간.csv
+.venv\Scripts\python.exe src\07_fetch_hospital_location.py   # (선택) API로 장비 보유 기관 주소·전화·좌표 → pdata/기관위치_주소.csv
 .venv\Scripts\python.exe src\05_build_prototype_data.py      # 프로토타입 웹사이트 데이터 → prototype/data.js
 ```
 
@@ -45,7 +45,9 @@ New-Item -ItemType Directory -Force pdata\geo\raw; curl.exe -L -o pdata\geo\raw\
 - 같은 지역유형 안에서 조건이 비슷한 5개 지역 비교, 장비 보유 의료기관 목록(심평원 상세 현황)
 - 지도(실제÷기대 색), 기대보다 유의하게 적은 지역 목록, 가설 H1~H4 결과 요약
 - 주소 끝에 `#시군구코드`(예: `#46820`)를 붙이면 해당 지역이 바로 열림
-- (선택) `06`을 먼저 실행하면 기관 목록에 응급실 운영·평일/토요일 진료시간이 붙음. 공공데이터포털 인증키 필요:
+- (선택) `07`을 먼저 실행하면 기관 목록에 주소·전화번호와 위치 지도가 붙음.
+  `06`(응급실·진료시간)은 연구 초점(의료장비)과 거리가 있어 현재 웹사이트에서 제외(`05`의 `USE_ER_DETAIL = False`).
+  두 스크립트 모두 공공데이터포털 인증키 필요:
   `.env.example`을 복사해 `.env`를 만들고 `DATA_GO_KR_KEY=본인 인증키`(Decoding 키) 입력. `.env`는 git에 올라가지 않음.
   중간에 끊기거나 서버 오류로 일부 실패해도 다시 실행하면 이어서 받음
 

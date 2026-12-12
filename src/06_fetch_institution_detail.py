@@ -48,7 +48,9 @@ def targets():
         d = pd.read_csv(z.open(name), encoding="cp949", dtype=str,
                         usecols=["암호화된 요양기호", "요양기관명", "요양종별", "장비대분류코드"])
     d = d[d["장비대분류코드"].isin(EQUIP_CODES)]
-    return d.drop_duplicates("암호화된 요양기호")[["암호화된 요양기호", "요양기관명", "요양종별"]]
+    d = d.drop_duplicates("암호화된 요양기호")[["암호화된 요양기호", "요양기관명", "요양종별"]]
+    # 응급실이 있을 가능성이 큰 병원급을 먼저 받고 의원은 나중에 (서버가 느릴 때 쓸모 있는 정보부터)
+    return d.assign(o=(d["요양종별"] == "의원").astype(int)).sort_values("o", kind="stable").drop(columns="o")
 
 
 def cache_path(ykiho):

@@ -35,6 +35,9 @@ EQUIP = {  # 키: (라벨, 마스터 컬럼, 심평원 장비대분류코드)
     "mammo": ("유방촬영", "장비_유방촬영용장치", "B105"),
 }
 N_SIMILAR = 5
+# 응급실·진료시간(06 API)은 수집이 일부(약 1,000/4,388곳)만 돼서 웹사이트에서 일단 제외.
+# 다 모으면 True로 바꾸고 다시 실행하면 기관 목록에 응급실·진료시간 칸이 생김.
+USE_ER_DETAIL = False
 
 
 def rnd(x, d=2):
@@ -102,12 +105,19 @@ def load_institutions(m):
             wide[k] = 0
     # 기관 상세정보(06 스크립트, API) — 있으면 응급실·진료시간 붙임
     detail_path = os.path.join(ROOT, "pdata", "기관상세_응급실_진료시간.csv")
-    if os.path.exists(detail_path):
+    if USE_ER_DETAIL and os.path.exists(detail_path):
         det = pd.read_csv(detail_path, encoding="utf-8-sig", dtype=str).fillna("")
         det = det.drop(columns=["요양기관명", "요양종별"]).drop_duplicates("암호화된 요양기호")
         wide = wide.merge(det, how="left", on="암호화된 요양기호").fillna("")
         print(f"  기관 상세정보 연결: {int((wide.get('응급실_주간', '') != '').sum())}/{len(wide)}곳")
-    for c in ["응급실_주간", "응급실_야간", "진료시간_평일", "진료시간_토요일", "평일야간진료"]:
+    # 기관 위치·주소(07 스크립트, API) — 있으면 주소·전화·좌표 붙임
+    loc_path = os.path.join(ROOT, "pdata", "기관위치_주소.csv")
+    if os.path.exists(loc_path):
+        loc = pd.read_csv(loc_path, encoding="utf-8-sig", dtype=str).fillna("")
+        loc = loc.drop(columns=["요양기관명", "요양종별"]).drop_duplicates("암호화된 요양기호")
+        wide = wide.merge(loc, how="left", on="암호화된 요양기호").fillna("")
+        print(f"  기관 위치 연결: {int((wide.get('경도', '') != '').sum())}/{len(wide)}곳")
+    for c in ["응급실_주간", "응급실_야간", "진료시간_평일", "진료시간_토요일", "평일야간진료", "주소", "전화번호", "경도", "위도"]:
         if c not in wide:
             wide[c] = ""
 
@@ -123,7 +133,8 @@ def load_institutions(m):
     out = {}
     for (s, g), grp in wide.groupby(["시도", "시군구"], sort=False):
         out[key2id[(s, g)]] = [[r["요양기관명"], r["요양종별"]] + [int(r[k]) for k in EQUIP]
-                               + [er(r), r["진료시간_평일"], r["진료시간_토요일"], r["평일야간진료"]]
+                               + [er(r), r["진료시간_평일"], r["진료시간_토요일"], r["평일야간진료"],
+                                  r["주소"], r["전화번호"], r["경도"], r["위도"]]   # [9]주소 [10]전화 [11]경도 [12]위도
                                for _, r in grp.iterrows()]
     # 검증: 기관 합계 = 마스터 합계
     for k, (label, col, _) in EQUIP.items():
@@ -149,6 +160,42 @@ def simplify(pts, tol):
     if d[i] > tol:
         return simplify(pts[:i + 2], tol)[:-1] + simplify(pts[i + 1:], tol)
     return [pts[0], pts[-1]]
+
+
+def centroids(m):
+    """시군구 중심점(가장 큰 조각의 꼭짓점 평균, 위경도). 가까운 보유 지역 거리 계산용."""
+    with open(os.path.join(ROOT, "pdata", "geo", "sigungu_226.geojson"), encoding="utf-8") as f:
+        gj = json.load(f)
+    name2id = dict(zip(m["지역명"], m["id"]))
+    out = {}
+    for ft in gj["features"]:
+        rid = name2id.get(ft["properties"]["지역명"])
+        if rid is None:
+            continue
+        g = ft["geometry"]
+        polys = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
+        ring = max((p[0] for p in polys), key=len)
+        out[rid] = (sum(p[1] for p in ring) / len(ring), sum(p[0] for p in ring) / len(ring))
+    return out
+
+
+def km(a, b):
+    la1, lo1, la2, lo2 = map(math.radians, (*a, *b))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 6371 * 2 * math.asin(math.sqrt(h))
+
+
+def nearest_holders(m, cen):
+    """장비가 0대인 지역 → 그 장비를 가진 가장 가까운 시군구(중심점 직선거리)."""
+    out = {}
+    for key, (_, col, _) in EQUIP.items():
+        have = [r["id"] for _, r in m.iterrows() if r[col] > 0 and r["id"] in cen]
+        for _, r in m.iterrows():
+            if r[col] > 0 or r["id"] not in cen:
+                continue
+            best = min(have, key=lambda h: km(cen[r["id"]], cen[h]))
+            out[(r["id"], key)] = {"id": best, "km": round(km(cen[r["id"]], cen[best]))}
+    return out
 
 
 def load_map(m):
@@ -188,7 +235,11 @@ def load_map(m):
                 continue
             d.append("M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in ring) + "Z")
         paths[rid] = "".join(d)
-    return {"w": W, "h": round(H, 1), "paths": paths}
+    def to_xy(lon, lat):   # 위경도 → 지도 좌표 (기관 위치 점 찍기용)
+        x, y = proj(lon, lat)
+        return round((x - x0) * s, 2), round((y - y0) * s, 2)
+
+    return {"w": W, "h": round(H, 1), "paths": paths}, to_xy
 
 
 # ---------------------------------------------------------------- 가설 요약
@@ -231,17 +282,26 @@ def main():
     print("보유 기관 ...")
     inst = load_institutions(m)
     print("지도 ...")
-    mp = load_map(m)
+    mp, to_xy = load_map(m)
+    for rows in inst.values():
+        for row in rows:
+            try:
+                row[11], row[12] = to_xy(float(row[11]), float(row[12]))
+            except (TypeError, ValueError):
+                row[11] = row[12] = None
+    print("가까운 보유 지역 ...")
+    near = nearest_holders(m, centroids(m))
 
     regions = []
     for _, r in m.iterrows():
         eq = {}
         for k in EQUIP:
             eq[k] = {"n": int(r[f"{k}_n"]), "per100k": rnd(r[f"{k}_per100k"]), "pct": rnd(r[f"{k}_pct"], 0),
-                     "exp": rnd(r[f"{k}_exp"], 1), "expM1": rnd(r[f"{k}_expM1"], 1),
+                     "exp": rnd(r[f"{k}_exp"], 3), "expM1": rnd(r[f"{k}_expM1"], 1),
                      "ratio": rnd(r[f"{k}_ratio"]), "verdict": r[f"{k}_verdict"],
                      "pLow": rnd(r[f"{k}_pLow"], 4), "pHigh": rnd(r[f"{k}_pHigh"], 4),
-                     "agreeLow": int(r[f"{k}_agreeLow"]), "agreeHigh": int(r[f"{k}_agreeHigh"])}
+                     "agreeLow": int(r[f"{k}_agreeLow"]), "agreeHigh": int(r[f"{k}_agreeHigh"]),
+                     "near": near.get((r["id"], k))}
         regions.append({
             "id": r["id"], "sido": r["시도"], "name": r["시군구"], "full": r["지역명"], "kind": r["시군구유형"],
             "type": r["지역유형"], "capital": int(r["수도권"]), "pop": int(r["인구_총"]),
@@ -253,10 +313,23 @@ def main():
     def avg(df):
         return {k: rnd(df[EQUIP[k][1]].sum() / df["인구_총"].sum() * 1e5) for k in EQUIP}
 
+    def group(df):
+        return {"pop": int(df["인구_총"].sum()), "regions": int(len(df)),
+                **{k: {"n": int(df[EQUIP[k][1]].sum()), "per100k": rnd(df[EQUIP[k][1]].sum() / df["인구_총"].sum() * 1e5),
+                       "zero": int((df[EQUIP[k][1]] == 0).sum()), "low": int((df[f"{k}_verdict"] == "과소").sum())}
+                   for k in EQUIP}}
+
     summary = {"national": avg(m), "byType": {t: avg(g) for t, g in m.groupby("지역유형")},
+               "all": group(m), "bySido": {s: group(g) for s, g in m.groupby("시도")},
+               "typeStats": {t: group(g) for t, g in m.groupby("지역유형")},
                "counts": {k: {v: int((m[f"{k}_verdict"] == v).sum()) for v in ["과소", "적정범위", "과잉"]}
                           for k in EQUIP}}
-    data = {"equip": {k: v[0] for k, v in EQUIP.items()}, "regions": regions, "institutions": inst,
+    # 시뮬레이션용: 주 모형(M2)의 음이항 과산포 alpha (웹에서 '장비 n대 추가 시 판정' 재계산)
+    coef = pd.read_csv(os.path.join(RES_DIR, "coefficients.csv"), encoding="utf-8-sig")
+    coef = coef[(coef["변수"] == "[alpha]") & (coef["사양"] == "M2_인프라")].set_index("장비")["계수"]
+    alpha = {k: float(coef[v[0]]) for k, v in EQUIP.items()}
+
+    data = {"equip": {k: v[0] for k, v in EQUIP.items()}, "alpha": alpha, "regions": regions, "institutions": inst,
             "map": mp, "summary": summary, "hyp": load_hypotheses()}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:

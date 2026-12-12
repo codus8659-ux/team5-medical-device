@@ -90,9 +90,55 @@ tr.click:hover td{background:var(--bg)}
 .t-yes{background:#e3f2e6;color:#2d7a3e}.t-no{background:var(--low-bg);color:var(--low)}.t-part{background:#fdf2d9;color:#9a6a00}
 .hyp p{margin:6px 0;font-size:14px}
 .hyp q{display:block;color:var(--sub);font-size:13px;quotes:none;margin-bottom:8px}
+.wide{max-width:1400px;margin:0 auto;padding:20px 32px 0}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:8px}
+.tiles div{background:var(--bg);border-radius:10px;padding:12px 14px}
+.tiles b{display:block;font-size:24px;letter-spacing:-.02em}
+.tiles span{font-size:12px;color:var(--sub)}
+.nat-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.bars{position:relative}
+.brow{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;font-size:13px;padding:2px 0;cursor:pointer;border-radius:6px}
+.brow:hover{background:var(--bg)}
+.brow.on{font-weight:700}
+.btrack{position:relative;height:14px}
+.btrack i{position:absolute;left:0;top:1px;height:12px;background:#9aa0a8;border-radius:0 4px 4px 0}
+.brow.on .btrack i{background:var(--ink)}
+.btrack s{position:absolute;top:-3px;bottom:-3px;width:0;border-left:1.5px dashed var(--sub)}
+#listTable td,#listTable th{white-space:nowrap}
+.locmap svg{width:100%;height:320px;display:block;margin-top:10px;background:var(--bg);border-radius:10px}
+.locmap .area{fill:#fff;stroke:var(--sub);stroke-width:.4;vector-effect:non-scaling-stroke}
+.locmap circle{fill:#fff;stroke:#9aa0a8;cursor:pointer}
+.locmap circle.on{fill:var(--ink);stroke:#fff}
+.pin{display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid #9aa0a8;background:#fff;margin:0 4px 0 8px;vertical-align:-1px}
+.pin.on{background:var(--ink);border-color:var(--ink)}
+#instTable tr.hl td{background:#fdf2d9}
+#instTable td.addr{white-space:normal;min-width:14em;font-size:13px;color:var(--sub)}
+.dl{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;color:var(--sub);cursor:pointer;white-space:nowrap}
+.dl:hover{border-color:var(--ink);color:var(--ink)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools select{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:100%}
+.cmp td.n.better{font-weight:700}
+.cmp tr.sec td{background:var(--bg);font-size:12px;color:var(--sub);font-weight:700}
+.sim{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.step button{border:0;background:#fff;width:36px;height:36px;font-size:18px;cursor:pointer}
+.step button:hover{background:var(--bg)}
+.step b{min-width:48px;text-align:center;font-size:18px}
+.simres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.simres div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.simres b{display:block;font-size:18px}
+.simres span{font-size:12px;color:var(--sub)}
+#map .modes{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#map .modes h2{margin:0}
+#map .seg button{padding:4px 10px;font-size:13px}
+#map line{stroke:var(--low);stroke-width:1.2;stroke-dasharray:3 2;pointer-events:none}
+#map line.sel{stroke:var(--ink);stroke-width:2.4;stroke-dasharray:none}
+.near{font-size:12px;color:var(--low);margin-top:6px}
+.dots{display:inline-flex;gap:4px}
+.research+.research{padding-top:0}
 footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;color:var(--sub);font-size:13px}
-@media(max-width:980px){main{grid-template-columns:1fr}.left{position:static}.kv{grid-template-columns:repeat(3,1fr)}.hyps{grid-template-columns:1fr}}
-@media(max-width:620px){header,.bar,main,.research,footer{padding-left:16px;padding-right:16px}.eqs{grid-template-columns:1fr}.kv{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:980px){.nat-grid{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}main{grid-template-columns:1fr}.left{position:static}.kv{grid-template-columns:repeat(3,1fr)}.hyps{grid-template-columns:1fr}}
+@media(max-width:620px){header,.bar,main,.research,.wide,footer{padding-left:16px;padding-right:16px}.eqs{grid-template-columns:1fr}.kv{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -114,12 +160,26 @@ footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;color:var(--sub);font-
   </div>
 </div>
 
+<section class="wide">
+  <div class="card">
+    <h2 id="natTitle">전국 현황</h2>
+    <div class="tiles" id="tiles"></div>
+    <div class="nat-grid">
+      <div><h3 id="sidoTitle">시도별 인구 10만명당 대수</h3><div class="bars" id="sidoBars"></div>
+        <p class="muted">세로선은 전국 평균. 막대에 마우스를 올리면 대수가 보이고, 누르면 그 시도의 가장 부족한 지역이 열립니다.</p></div>
+      <div><h3>지역유형별 비교</h3><div class="scroll" style="max-height:none"><table id="typeTable"></table></div>
+        <p class="muted">대도시형 102곳 · 초고령농어촌형 81곳 · 지방중소도시형 43곳. '0대'는 해당 장비가 한 대도 없는 시군구 수.</p></div>
+    </div>
+  </div>
+</section>
+
 <main>
   <div class="left">
     <section class="card" id="map">
-      <h2 id="mapTitle">지도</h2>
+      <div class="modes"><h2 id="mapTitle">지도</h2>
+        <div class="seg" id="mapMode" role="group" aria-label="지도 색 기준"><button data-m="ratio" aria-pressed="true">실제÷기대</button><button data-m="zero" aria-pressed="false">0대 지역</button></div></div>
       <div id="svgWrap"></div>
-      <div class="hint">색: 실제 ÷ 기대 대수. 진한 색일수록 차이가 큼. 지역을 누르면 상세 정보가 열립니다.</div>
+      <div class="hint" id="mapHint"></div>
     </section>
     <section class="card">
       <h2 id="gapTitle">기대보다 장비가 유의하게 적은 지역</h2>
@@ -129,6 +189,21 @@ footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;color:var(--sub);font-
 
   <div class="right" id="detail"></div>
 </main>
+
+<section class="research">
+  <div class="card">
+    <div class="inst-tools"><h2 style="margin:0">점검 목록</h2>
+      <div class="tools"><select id="fSido" aria-label="시도"></select><select id="fType" aria-label="지역유형"></select>
+        <button class="dl" id="dlList">CSV 내려받기</button></div></div>
+    <div class="seg" id="listTabs" role="tablist" style="margin:12px 0">
+      <button data-t="prio" aria-pressed="true">우선 점검 순위</button>
+      <button data-t="zero" aria-pressed="false">장비가 없는 지역</button>
+      <button data-t="over" aria-pressed="false">기대보다 많은 지역</button>
+    </div>
+    <p class="muted" id="listNote" style="margin-top:0"></p>
+    <div class="scroll" style="max-height:440px"><table id="listTable"></table></div>
+  </div>
+</section>
 
 <section class="research">
   <div class="card">
@@ -162,7 +237,26 @@ const fmt = (v, d = 0) => v == null ? '–' : Number(v).toLocaleString('ko-KR', 
 const pct = v => v == null ? '–' : (v >= 1 ? '+' : '−') + fmt(Math.abs(v - 1) * 100, 0) + '%';
 const VLABEL = {'과소': '기대보다 적음', '과잉': '기대보다 많음', '적정범위': '기대 수준'};
 
-let state = {eq: 'ct', id: null};
+let state = {eq: 'ct', id: null, mapMode: 'ratio', cmp: null, add: 1};
+
+// ---------------------------------------------------------------- 공통 도구
+// 표를 그대로 CSV로 저장 (엑셀에서 한글이 깨지지 않도록 BOM 포함)
+function downloadTable(table, name) {
+  const q = v => /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  const lines = [...table.querySelectorAll('tr')].map(tr => [...tr.children].map(c => q(c.innerText.replace(/\s*\n\s*/g, ' ').trim())).join(','));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8'}));
+  a.download = name.replace(/[\\/:*?"<>|\s]+/g, '_') + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+// 음이항(NB2) 누적확률 P(Y<=y) — 02 모형과 같은 방식 (분산 = mu + alpha·mu²)
+function nbCdf(y, mu, a) {
+  const r = 1 / a, q = a * mu / (1 + a * mu);        // q = 1-p
+  let pmf = Math.exp(-r * Math.log1p(a * mu)), s = pmf;
+  for (let k = 0; k < y; k++) { pmf *= (k + r) / (k + 1) * q; s += pmf; }
+  return Math.min(1, s);
+}
 
 // ---------------------------------------------------------------- 색
 function mix(a, b, t) {
@@ -182,7 +276,72 @@ function renderSeg() {
   $('#eqSeg').innerHTML = EQK.map(k => `<button aria-pressed="${k === state.eq}" data-k="${k}">${EQ[k]}</button>`).join('');
   $('#eqSeg').querySelectorAll('button').forEach(b => b.onclick = () => setEq(b.dataset.k));
 }
-function setEq(k) { state.eq = k; renderSeg(); renderMap(); renderGap(); renderDetail(); }
+function setEq(k) { state.eq = k; renderSeg(); renderMap(); renderGap(); renderDetail(); renderNational(); renderList(); }
+
+// ---------------------------------------------------------------- 전국 현황
+function renderNational() {
+  const k = state.eq, S = D.summary, A = S.all[k];
+  $('#natTitle').textContent = `전국 현황 — ${EQ[k]}`;
+  $('#tiles').innerHTML = `
+    <div><b class="num">${fmt(A.n)}대</b><span>전국 총 보유 (226개 시군구)</span></div>
+    <div><b class="num">${fmt(A.per100k, 1)}대</b><span>인구 10만명당</span></div>
+    <div><b class="num" style="color:var(--low)">${A.zero}곳</b><span>한 대도 없는 시군구</span></div>
+    <div><b class="num" style="color:var(--low)">${A.low}곳</b><span>기대보다 유의하게 적은 시군구</span></div>`;
+  const cur = state.id && R[state.id] ? R[state.id].sido : null;
+  const rows = Object.entries(S.bySido).sort((a, b) => b[1][k].per100k - a[1][k].per100k);
+  const max = Math.max(...rows.map(([, v]) => v[k].per100k)) * 1.05, avgPos = A.per100k / max * 100;
+  $('#sidoTitle').textContent = `시도별 인구 10만명당 ${EQ[k]} 대수`;
+  $('#sidoBars').innerHTML = rows.map(([s, v]) => `<div class="brow ${s === cur ? 'on' : ''}" data-s="${esc(s)}" title="${esc(s)}: ${fmt(v[k].n)}대 · 인구 ${fmt(v.pop / 1e4)}만 · 0대 시군구 ${v[k].zero}곳 / ${v.regions}곳">
+      <span>${esc(s)}</span><span class="btrack"><i style="width:${v[k].per100k / max * 100}%"></i><s style="left:${avgPos}%"></s></span><span class="num" style="text-align:right">${fmt(v[k].per100k, 1)}</span></div>`).join('');
+  $('#sidoBars').querySelectorAll('.brow').forEach(b => b.onclick = () => {
+    const rs = D.regions.filter(r => r.sido === b.dataset.s).sort((x, y) => x.eq[k].ratio - y.eq[k].ratio);
+    if (rs[0]) select(rs[0].id);
+  });
+  const T = S.typeStats;
+  $('#typeTable').innerHTML = `<thead><tr><th>지역유형</th><th class="n">인구</th>${EQK.map(x => `<th class="n">${EQ[x]}<br>10만명당</th>`).join('')}<th class="n">${EQ[k]}<br>0대</th><th class="n">${EQ[k]}<br>유의 부족</th></tr></thead><tbody>` +
+    Object.entries(T).map(([t, v]) => `<tr><td>${esc(t)}</td><td class="n">${fmt(v.pop / 1e4)}만</td>${EQK.map(x => `<td class="n" style="${x === k ? 'font-weight:700' : ''}">${fmt(v[x].per100k, 1)}</td>`).join('')}
+      <td class="n">${v[k].zero}곳</td><td class="n">${v[k].low}곳</td></tr>`).join('') + '</tbody>';
+}
+
+// ---------------------------------------------------------------- 점검 목록
+let listTab = 'prio';
+function badge(e) { return `<span class="badge b-${e.verdict}" title="실제 ${e.n} / 기대 ${fmt(e.exp, 1)}">${e.n}/${fmt(e.exp, 1)}</span>`; }
+function renderList() {
+  const k = state.eq;
+  $('#listTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === listTab));
+  const fs = $('#fSido').value, ft = $('#fType').value;
+  const pass = r => (!fs || r.sido === fs) && (!ft || r.type === ft);
+  let head, rows, note, total;
+  if (listTab === 'prio') {
+    const sc = r => EQK.filter(x => r.eq[x].verdict === '과소').length;
+    const z = r => EQK.filter(x => r.eq[x].n === 0).length;
+    const lr = r => EQK.reduce((s, x) => s + Math.log(Math.max(r.eq[x].ratio, 0.05)), 0) / 3;
+    const list = D.regions.filter(r => sc(r) > 0 || z(r) > 0 || lr(r) < Math.log(0.6))
+      .sort((a, b) => sc(b) - sc(a) || z(b) - z(a) || lr(a) - lr(b));
+    note = `세 장비를 함께 봤을 때 점검이 필요한 지역 ${list.length}곳. 순서: ① 기대보다 유의하게 적은 장비 수 → ② 한 대도 없는 장비 수 → ③ 세 장비의 평균 '실제÷기대'가 낮은 순. 칸의 숫자는 실제/기대 대수, 빨강 = 유의하게 적음.`;
+    head = `<th>#</th><th>지역</th><th>유형</th>${EQK.map(x => `<th>${EQ[x]}</th>`).join('')}<th class="n">유의 부족</th><th class="n">0대</th><th class="n">평균 실제÷기대</th>`;
+    total = list.length;
+    rows = list.map((r, i) => [r, i]).filter(([r]) => pass(r)).map(([r, i]) => `<tr class="click" data-id="${r.id}"><td class="n">${i + 1}</td><td>${esc(r.full)}</td><td class="muted">${esc(r.type)}</td>${EQK.map(x => `<td>${badge(r.eq[x])}</td>`).join('')}
+      <td class="n">${sc(r)}</td><td class="n">${z(r)}</td><td class="n">${fmt(Math.exp(lr(r)), 2)}</td></tr>`);
+  } else if (listTab === 'zero') {
+    const list = D.regions.filter(r => r.eq[k].n === 0).sort((a, b) => (b.eq[k].near?.km || 0) - (a.eq[k].near?.km || 0));
+    note = `${EQ[k]}가 한 대도 없는 시군구 ${list.length}곳. '가장 가까운 보유 지역'은 시군구 중심점 사이 직선거리 기준이라 실제 이동 거리·시간과는 다릅니다. 기대 대수가 1대 미만이면 인구 규모상 없는 것이 이상하지 않을 수 있습니다.`;
+    head = `<th>지역</th><th>유형</th><th class="n">인구</th><th class="n">고령</th><th class="n">기대 대수</th><th>가장 가까운 보유 지역</th><th class="n">거리</th>`;
+    total = list.length;
+    rows = list.filter(pass).map(r => { const e = r.eq[k]; return `<tr class="click" data-id="${r.id}"><td>${esc(r.full)}</td><td class="muted">${esc(r.type)}</td><td class="n">${fmt(r.pop / 1e4, 1)}만</td><td class="n">${fmt(r.aged, 1)}%</td>
+      <td class="n" style="${e.exp >= 1 ? 'color:var(--low);font-weight:700' : ''}">${fmt(e.exp, 1)}</td><td>${e.near ? esc(R[e.near.id].full) : '–'}</td><td class="n">${e.near ? '약 ' + e.near.km + 'km' : '–'}</td></tr>`; });
+  } else {
+    const list = D.regions.filter(r => r.eq[k].verdict === '과잉').sort((a, b) => b.eq[k].ratio - a.eq[k].ratio);
+    note = `${EQ[k]}가 기대보다 유의하게 많은 시군구 ${list.length}곳. 주변 지역 환자까지 받는 거점(대학병원·대형병원 소재지)일 가능성이 있어, '과잉'이 곧 낭비를 뜻하지는 않습니다.`;
+    head = `<th>지역</th><th>유형</th><th class="n">인구</th><th class="n">종합병원급</th><th class="n">실제</th><th class="n">기대</th><th class="n">실제÷기대</th>`;
+    total = list.length;
+    rows = list.filter(pass).map(r => { const e = r.eq[k]; return `<tr class="click" data-id="${r.id}"><td>${esc(r.full)}</td><td class="muted">${esc(r.type)}</td><td class="n">${fmt(r.pop / 1e4, 1)}만</td><td class="n">${r.hosp}곳</td>
+      <td class="n">${e.n}</td><td class="n">${fmt(e.exp, 1)}</td><td class="n" style="color:var(--high);font-weight:700">${fmt(e.ratio, 2)}</td></tr>`; });
+  }
+  $('#listNote').textContent = note + (rows.length !== total ? ` — 필터 적용: ${rows.length}곳 표시` : '');
+  $('#listTable').innerHTML = `<thead><tr>${head}</tr></thead><tbody>${rows.join('') || '<tr><td class="muted">없음</td></tr>'}</tbody>`;
+  $('#listTable').querySelectorAll('tr.click').forEach(t => t.onclick = () => { select(t.dataset.id); window.scrollTo({top: $('main').offsetTop - 70, behavior: 'smooth'}); });
+}
 
 // ---------------------------------------------------------------- 지도
 function buildMap() {
@@ -200,13 +359,30 @@ function buildMap() {
     p.onmouseleave = () => tip.style.display = 'none';
   });
 }
+let CEN = null;   // 지도 좌표상 지역 중심 (0대 모드의 연결선용)
 function renderMap() {
-  $('#mapTitle').textContent = `${EQ[state.eq]} — 실제 ÷ 기대 대수`;
-  $('#svgWrap').querySelectorAll('path').forEach(p => {
-    p.style.fill = color(R[p.dataset.id].eq[state.eq]);
+  const k = state.eq, zero = state.mapMode === 'zero', svg = $('#svgWrap svg');
+  $('#mapTitle').textContent = zero ? `${EQ[k]} 0대 지역` : `${EQ[k]} — 실제÷기대`;
+  $('#mapMode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === state.mapMode));
+  $('#mapHint').innerHTML = zero
+    ? `빨강: ${EQ[k]}가 한 대도 없는 시군구 (${D.summary.all[k].zero}곳). 점선은 가장 가까운 보유 지역(중심점 직선거리)으로 이어집니다.`
+    : '색: 실제 ÷ 기대 대수. 진한 색일수록 차이가 큼. 지역을 누르면 상세 정보가 열립니다.';
+  svg.querySelectorAll('path').forEach(p => {
+    const e = R[p.dataset.id].eq[k];
+    p.style.fill = zero ? (e.n === 0 ? '#c4472f' : '#e4e2dc') : color(e);
     p.classList.toggle('sel', p.dataset.id === state.id);
   });
-  const sel = $('#svgWrap path.sel'); if (sel) sel.parentNode.appendChild(sel);
+  svg.querySelectorAll('line').forEach(l => l.remove());
+  if (zero) {
+    if (!CEN) { CEN = {}; svg.querySelectorAll('path').forEach(p => { const b = p.getBBox(); CEN[p.dataset.id] = [b.x + b.width / 2, b.y + b.height / 2]; }); }
+    D.regions.forEach(r => {
+      const n = r.eq[k].near; if (!n || !CEN[r.id] || !CEN[n.id]) return;
+      const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      [l.x1.baseVal.value, l.y1.baseVal.value] = CEN[r.id]; [l.x2.baseVal.value, l.y2.baseVal.value] = CEN[n.id];
+      l.classList.toggle('sel', r.id === state.id); svg.appendChild(l);
+    });
+  }
+  const sel = svg.querySelector('path.sel'); if (sel) svg.insertBefore(sel, svg.querySelector('line'));
 }
 
 // ---------------------------------------------------------------- 과소 목록
@@ -248,8 +424,9 @@ function initSearch() {
 
 // ---------------------------------------------------------------- 상세
 function select(id) {
+  if (state.id !== id) state.add = 1;
   state.id = id; history.replaceState(null, '', '#' + id);
-  renderMap(); renderDetail();
+  renderMap(); renderDetail(); renderNational();
   if (window.innerWidth < 980) $('#detail').scrollIntoView({behavior: 'smooth'});
 }
 
@@ -271,6 +448,7 @@ function eqCard(r, k) {
     <div class="line"><span>10만명당</span><span class="num">${fmt(e.per100k, 1)}대</span></div>
     <div class="line"><span>전국 평균</span><span class="num">${fmt(D.summary.national[k], 1)}대</span></div>
     ${gauge(e.ratio)}
+    ${e.near ? `<div class="near">가장 가까운 보유 지역: ${esc(R[e.near.id].full)} (약 ${e.near.km}km)</div>` : ''}
   </div>`;
 }
 
@@ -299,6 +477,7 @@ function renderDetail() {
   const inst = (D.institutions[r.id] || []);
   const ki = EQK.indexOf(k);
   const hasDetail = inst.some(x => x[5]);
+  const hasLoc = inst.some(x => x[11] != null);
   const withEq = inst.filter(x => x[2 + ki] > 0), known = withEq.filter(x => x[5]);
   const erEq = known.filter(x => x[5] !== '없음'), night = erEq.filter(x => x[5].includes('야간')).length;
   const erSummary = known.length
@@ -320,10 +499,19 @@ function renderDetail() {
     <div class="explain">${explain(r, k)}</div>
   </section>
 
+  <section class="card" style="margin-top:20px" id="simCard"></section>
+
   <section class="card" style="margin-top:20px">
-    <h2>조건이 비슷한 지역과 비교 — ${EQ[k]}</h2>
+    <div class="inst-tools"><h2 style="margin:0">두 지역 나란히 비교</h2>
+      <div class="tools"><select id="cmpSel" aria-label="비교할 지역">${[...D.regions].sort((a, b) => a.full.localeCompare(b.full, 'ko')).filter(x => x.id !== r.id)
+        .map(x => `<option value="${x.id}">${esc(x.full)}</option>`).join('')}</select><button class="dl" id="dlCmp">CSV 내려받기</button></div></div>
+    <div class="scroll" style="max-height:none;margin-top:10px"><table class="cmp" id="cmpTable"></table></div>
+  </section>
+
+  <section class="card" style="margin-top:20px">
+    <div class="inst-tools"><h2 style="margin:0">조건이 비슷한 지역과 비교 — ${EQ[k]}</h2><button class="dl" id="dlSim">CSV 내려받기</button></div>
     <p class="muted" style="margin-top:-6px">같은 지역유형(${esc(r.type)}) 중 인구·고령화·병상·재정자립도·종합병원급 기관 수가 가장 비슷한 5곳</p>
-    <div class="scroll" style="max-height:none"><table>
+    <div class="scroll" style="max-height:none"><table id="simTable">
       <thead><tr><th>지역</th><th class="n">인구</th><th class="n">고령</th><th class="n">실제</th><th class="n">기대</th><th class="n">10만명당</th><th class="n">실제÷기대</th><th>판정</th></tr></thead>
       <tbody>${[r.id, ...r.similar].map(id => { const s = R[id], e = s.eq[k];
         return `<tr class="${id === r.id ? 'me' : 'click'}" data-id="${id}"><td>${esc(s.full)}</td><td class="n">${fmt(s.pop / 1e4, 1)}만</td><td class="n">${fmt(s.aged, 1)}%</td>
@@ -334,10 +522,13 @@ function renderDetail() {
   <section class="card" style="margin-top:20px">
     <div class="inst-tools"><h2 style="margin:0">장비 보유 의료기관 (${inst.length}곳)</h2>
       <span><label><input type="checkbox" id="onlyEq" checked> ${EQ[k]} 보유 기관만</label>
-      ${hasDetail ? `<label style="margin-left:10px"><input type="checkbox" id="onlyEr"> 응급실 있는 곳만</label>` : ''}</span></div>
+      ${hasDetail ? `<label style="margin-left:10px"><input type="checkbox" id="onlyEr"> 응급실 있는 곳만</label>` : ''}
+      <button class="dl" id="dlInst" style="margin-left:10px">CSV 내려받기</button></span></div>
     ${hasDetail ? `<p class="muted" style="margin:8px 0 0">${erSummary}</p>` : ''}
+    ${hasLoc ? `<div class="locmap" id="locMap"></div>
+      <p class="muted" style="margin:4px 0 0"><i class="pin on"></i>${EQ[k]} 보유 <i class="pin"></i>다른 장비만 보유 · 점에 마우스를 올리면 기관명이 보이고, 누르면 아래 표에서 찾아 줍니다.</p>` : ''}
     <div class="scroll" style="margin-top:10px"><table id="instTable">
-      <thead><tr><th>기관명</th><th>종별</th>${EQK.map(x => `<th class="n">${EQ[x]}</th>`).join('')}${hasDetail ? '<th>응급실</th><th>평일 진료</th><th>토요일</th>' : ''}</tr></thead><tbody></tbody></table></div>
+      <thead><tr><th>기관명</th><th>종별</th>${EQK.map(x => `<th class="n">${EQ[x]}</th>`).join('')}${hasDetail ? '<th>응급실</th><th>평일 진료</th><th>토요일</th>' : ''}${hasLoc ? '<th>주소</th><th>전화</th>' : ''}</tr></thead><tbody></tbody></table></div>
     <p class="muted">출처: 건강보험심사평가원 의료장비 상세 현황(2025.12.31)${hasDetail ? ', 의료기관별상세정보서비스(공공데이터포털 API)' : ''}</p>
   </section>`;
 
@@ -347,10 +538,97 @@ function renderDetail() {
     const only = $('#onlyEq').checked, onlyEr = hasDetail && $('#onlyEr').checked;
     const rows = inst.filter(x => (!only || x[2 + ki] > 0) && (!onlyEr || (x[5] && x[5] !== '없음')));
     const erCell = v => !v ? '<td class="muted">–</td>' : v === '없음' ? '<td class="muted">없음</td>' : `<td><span class="badge b-과잉">${esc(v)}</span></td>`;
-    $('#instTable tbody').innerHTML = rows.map(x => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td>${EQK.map((_, i) => `<td class="n">${x[2 + i] || ''}</td>`).join('')}${hasDetail ? `${erCell(x[5])}<td class="num">${esc(x[6] || '–')}${x[8] === 'Y' ? ' <span class="muted">야간</span>' : ''}</td><td class="num">${x[6] ? esc(x[7] || '휴진') : '–'}</td>` : ''}</tr>`).join('')
-      || `<tr><td colspan="8" class="muted">조건에 맞는 기관이 없습니다.</td></tr>`;
+    $('#instTable tbody').innerHTML = rows.map(x => `<tr data-i="${inst.indexOf(x)}"><td>${esc(x[0])}</td><td>${esc(x[1])}</td>${EQK.map((_, i) => `<td class="n">${x[2 + i] || ''}</td>`).join('')}${hasDetail ? `${erCell(x[5])}<td class="num">${esc(x[6] || '–')}${x[8] === 'Y' ? ' <span class="muted">야간</span>' : ''}</td><td class="num">${x[6] ? esc(x[7] || '휴진') : '–'}</td>` : ''}${hasLoc ? `<td class="addr">${esc(x[9] || '–')}</td><td class="num">${esc(x[10] || '–')}</td>` : ''}</tr>`).join('')
+      || `<tr><td colspan="10" class="muted">조건에 맞는 기관이 없습니다.</td></tr>`;
+    if (hasLoc) drawLocMap(r, inst, ki, rows);
   };
   $('#onlyEq').onchange = drawInst; if (hasDetail) $('#onlyEr').onchange = drawInst; drawInst();
+
+  $('#dlInst').onclick = () => downloadTable($('#instTable'), `보유기관_${r.full}`);
+  $('#dlSim').onclick = () => downloadTable($('#simTable'), `비슷한지역_${r.full}_${EQ[k]}`);
+  if (!R[state.cmp] || state.cmp === r.id) state.cmp = r.similar[0];
+  $('#cmpSel').value = state.cmp;
+  $('#cmpSel').onchange = e => { state.cmp = e.target.value; drawCompare(r); };
+  $('#dlCmp').onclick = () => downloadTable($('#cmpTable'), `지역비교_${r.full}_${R[state.cmp].full}`);
+  drawCompare(r);
+  drawSim(r, k);
+}
+
+// ---------------------------------------------------------------- 기관 위치 지도 (07 API 좌표가 있을 때)
+function drawLocMap(r, inst, ki, shown) {
+  const box = $('#locMap'), d = D.map.paths[r.id];
+  if (!box || !d) return;
+  const vis = new Set(shown);
+  box.innerHTML = `<svg role="img" aria-label="${esc(r.full)} 장비 보유 기관 위치"><path class="area" d="${d}"/></svg>`;
+  const svg = box.firstChild, b = svg.firstChild.getBBox();
+  const pts = inst.filter(x => x[11] != null && vis.has(x));
+  let x0 = b.x, y0 = b.y, x1 = b.x + b.width, y1 = b.y + b.height;
+  pts.forEach(x => { x0 = Math.min(x0, x[11]); x1 = Math.max(x1, x[11]); y0 = Math.min(y0, x[12]); y1 = Math.max(y1, x[12]); });
+  const pad = Math.max(x1 - x0, y1 - y0) * 0.06 + 0.5, w = x1 - x0 + 2 * pad, h = y1 - y0 + 2 * pad;
+  svg.setAttribute('viewBox', `${x0 - pad} ${y0 - pad} ${w} ${h}`);
+  const rad = Math.max(w, h) / 90;
+  svg.insertAdjacentHTML('beforeend', pts.sort((a, c) => (a[2 + ki] > 0) - (c[2 + ki] > 0)).map(x =>
+    `<circle class="${x[2 + ki] > 0 ? 'on' : ''}" cx="${x[11]}" cy="${x[12]}" r="${rad}" stroke-width="${rad / 3}" data-i="${inst.indexOf(x)}"><title>${esc(x[0])} (${EQK.map((q, i) => x[2 + i] ? EQ[q] + ' ' + x[2 + i] : '').filter(Boolean).join(', ')})</title></circle>`).join(''));
+  svg.querySelectorAll('circle').forEach(c => c.onclick = () => {
+    const tr = $(`#instTable tr[data-i="${c.dataset.i}"]`); if (!tr) return;
+    $('#instTable').querySelectorAll('tr.hl').forEach(t => t.classList.remove('hl'));
+    tr.classList.add('hl'); tr.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  });
+}
+
+// ---------------------------------------------------------------- 두 지역 비교
+function drawCompare(r) {
+  const c = R[state.cmp];
+  const row = (label, a, b, fa = v => v, hi = null) => {
+    const cls = (x, y) => hi == null || a == null || b == null || a === b ? '' : ((hi ? x > y : x < y) ? 'better' : '');
+    return `<tr><td>${label}</td><td class="n ${cls(a, b)}">${fa(a)}</td><td class="n ${cls(b, a)}">${fa(b)}</td></tr>`;
+  };
+  const vb = e => `<span class="badge b-${e.verdict}">${VLABEL[e.verdict]}</span>`;
+  $('#cmpTable').innerHTML = `<thead><tr><th>항목</th><th class="n">${esc(r.full)}</th><th class="n">${esc(c.full)}</th></tr></thead><tbody>
+    <tr class="sec"><td colspan="3">지역 조건</td></tr>
+    <tr><td>지역유형</td><td class="n">${esc(r.type)}</td><td class="n">${esc(c.type)}</td></tr>
+    ${row('인구', r.pop, c.pop, v => fmt(v) + '명')}
+    ${row('고령인구 비율', r.aged, c.aged, v => fmt(v, 1) + '%')}
+    ${row('인구 천명당 병상', r.beds, c.beds, v => fmt(v, 1), true)}
+    ${row('종합병원급 기관', r.hosp, c.hosp, v => v + '곳', true)}
+    ${row('인구 천명당 의사', r.docs, c.docs, v => fmt(v, 2), true)}
+    ${row('재정자립도', r.fiscal, c.fiscal, v => fmt(v, 1) + '%', true)}
+    ${EQK.map(x => { const a = r.eq[x], b = c.eq[x]; return `<tr class="sec"><td colspan="3">${EQ[x]}</td></tr>
+      ${row('실제 대수', a.n, b.n, v => v + '대')}
+      ${row('기대 대수', a.exp, b.exp, v => fmt(v, 1) + '대')}
+      ${row('인구 10만명당', a.per100k, b.per100k, v => fmt(v, 1) + '대', true)}
+      ${row('실제÷기대', a.ratio, b.ratio, v => fmt(v, 2), true)}
+      <tr><td>판정</td><td class="n">${vb(a)}</td><td class="n">${vb(b)}</td></tr>`; }).join('')}
+  </tbody>`;
+}
+
+// ---------------------------------------------------------------- 장비 추가 시뮬레이션
+function verdictOf(y, mu, a) {
+  if (nbCdf(y, mu, a) < 0.05) return '과소';
+  if (y > 0 && 1 - nbCdf(y - 1, mu, a) < 0.05) return '과잉';
+  return '적정범위';
+}
+function drawSim(r, k) {
+  const e = r.eq[k], a = D.alpha[k], box = $('#simCard');
+  let need = 0; while (verdictOf(e.n + need, e.exp, a) === '과소' && need < 200) need++;
+  const add = state.add, y = e.n + add, v = verdictOf(y, e.exp, a);
+  box.innerHTML = `<h2>장비를 늘리면? — ${EQ[k]}</h2>
+    <p class="muted" style="margin-top:-6px">${esc(r.name)}에 ${EQ[k]}를 더 들여온다고 가정하고, 같은 모형으로 판정을 다시 계산합니다.</p>
+    <div class="sim">
+      <div class="step" role="group" aria-label="추가 대수"><button id="simMinus" aria-label="1대 줄이기">−</button><b class="num">+${add}</b><button id="simPlus" aria-label="1대 늘리기">+</button></div>
+      <div class="simres">
+        <div><b class="num">${e.n} → ${y}대</b><span>보유 대수</span></div>
+        <div><b class="num">${fmt(e.ratio, 2)} → ${fmt(y / e.exp, 2)}</b><span>실제 ÷ 기대 (${fmt(e.exp, 1)}대)</span></div>
+        <div><b><span class="badge b-${v}">${VLABEL[v]}</span></b><span>바뀐 판정 (지금: ${VLABEL[e.verdict]})</span></div>
+      </div>
+    </div>
+    <div class="explain">${e.verdict === '과소'
+      ? `지금은 기대보다 <b style="color:var(--low)">유의하게 적은</b> 상태입니다. <b>${need}대</b>를 더하면 '우연히 생길 수 있는 범위'(기대 수준)에 들어옵니다.`
+      : e.verdict === '과잉' ? `지금도 기대보다 많은 상태라 추가 도입의 근거는 이 모형에서 나오지 않습니다.`
+      : `지금도 통계적으로는 기대 수준입니다. ${e.ratio < 1 ? `기대 대수(${fmt(e.exp, 1)}대)와 같아지려면 약 ${Math.max(0, Math.round(e.exp - e.n))}대가 더 필요합니다.` : ''}`}
+      <br><span class="muted">기대 대수는 '인구·인프라 조건이 비슷한 지역이 보통 가진 대수'이며, 의학적으로 필요한 적정 대수를 뜻하지 않습니다.</span></div>`;
+  $('#simMinus').onclick = () => { state.add = Math.max(0, state.add - 1); drawSim(r, k); };
+  $('#simPlus').onclick = () => { state.add = Math.min(50, state.add + 1); drawSim(r, k); };
 }
 
 // ---------------------------------------------------------------- 가설 요약
@@ -380,7 +658,13 @@ function renderHyp() {
 renderSeg(); buildMap(); initSearch(); renderHyp(); renderGap();
 const start = location.hash.slice(1);
 state.id = R[start] ? start : (D.regions.find(r => r.name === '해남군') || D.regions[0]).id;
-renderMap(); renderDetail();
+$('#fSido').innerHTML = '<option value="">전체 시도</option>' + [...new Set(D.regions.map(r => r.sido))].map(s => `<option>${esc(s)}</option>`).join('');
+$('#fType').innerHTML = '<option value="">전체 지역유형</option>' + Object.keys(D.summary.typeStats).map(s => `<option>${esc(s)}</option>`).join('');
+$('#fSido').onchange = $('#fType').onchange = renderList;
+renderMap(); renderDetail(); renderNational(); renderList();
+$('#listTabs').querySelectorAll('button').forEach(b => b.onclick = () => { listTab = b.dataset.t; renderList(); });
+$('#mapMode').querySelectorAll('button').forEach(b => b.onclick = () => { state.mapMode = b.dataset.m; renderMap(); });
+$('#dlList').onclick = () => downloadTable($('#listTable'), `점검목록_${EQ[state.eq]}_${$('#listTabs [aria-pressed=true]').textContent}`);
 </script>
 </body>
 </html>
