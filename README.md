@@ -9,6 +9,8 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 .venv\Scripts\python.exe src\01b_build_boundary.py           # 행정동 경계 → pdata/geo/sigungu_226.geojson (지도용)
 .venv\Scripts\python.exe src\02_expected_equipment_model.py  # 기대 장비 수 모델 → outputs/expected_model/
 .venv\Scripts\python.exe src\04_hypothesis_tests.py          # 가설 H1~H4 검정 → outputs/hypothesis/report.md (부트스트랩 포함 약 6분)
+.venv\Scripts\python.exe src\06_fetch_institution_detail.py  # (선택) API로 기관 응급실·진료시간 → pdata/기관상세_응급실_진료시간.csv
+.venv\Scripts\python.exe src\05_build_prototype_data.py      # 프로토타입 웹사이트 데이터 → prototype/data.js
 ```
 
 `01b`는 원본 경계 파일이 필요합니다(35MB라 git 제외). 처음 한 번 받아 두세요:
@@ -34,6 +36,18 @@ New-Item -ItemType Directory -Force pdata\geo\raw; curl.exe -L -o pdata\geo\raw\
 - H3: 4개 변수(인구·고령·재정자립도·종합병원급 유무) × 지역유형 상호작용 LR 검정
 - H4: 초고령 농어촌형(81개) 표준화 계수(계수×SD) 차이 부트스트랩
 - 결과 요약: `outputs/hypothesis/report.md`, 세부 표는 같은 폴더의 CSV
+
+## 05 프로토타입 웹사이트 (`prototype/`)
+
+`prototype/index.html`을 더블클릭하면 서버 없이 열립니다(데이터는 같은 폴더의 `data.js`).
+
+- 시군구 검색 → CT·MRI·유방촬영 보유 대수, 인구 10만명당, 기대 대수(M2, 병상 반영), 과소/과잉 판정
+- 같은 지역유형 안에서 조건이 비슷한 5개 지역 비교, 장비 보유 의료기관 목록(심평원 상세 현황)
+- 지도(실제÷기대 색), 기대보다 유의하게 적은 지역 목록, 가설 H1~H4 결과 요약
+- 주소 끝에 `#시군구코드`(예: `#46820`)를 붙이면 해당 지역이 바로 열림
+- (선택) `06`을 먼저 실행하면 기관 목록에 응급실 운영·평일/토요일 진료시간이 붙음. 공공데이터포털 인증키 필요:
+  `.env.example`을 복사해 `.env`를 만들고 `DATA_GO_KR_KEY=본인 인증키`(Decoding 키) 입력. `.env`는 git에 올라가지 않음.
+  중간에 끊기거나 서버 오류로 일부 실패해도 다시 실행하면 이어서 받음
 
 선택 입력 (파일을 넣으면 자동 반영)
 - `pdata/추가변수_시군구.csv`: `시도, 시군구, 병상수, 면적_km2, 인구감소지역(0/1)` 중 일부

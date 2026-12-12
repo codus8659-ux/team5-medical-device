@@ -5,3 +5,5 @@
 __pycache__/
 # 행정동 경계 원본(35MB) — src/01b_build_boundary.py 의 다운로드 안내 참고
 pdata/geo/raw/
+# API 응답 임시 저장(06 스크립트) — 결과는 pdata/기관상세_응급실_진료시간.csv
+pdata/api_cache/

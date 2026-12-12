@@ -6,6 +6,12 @@
       "runtimeExecutable": ".venv\\Scripts\\python.exe",
       "runtimeArgs": ["-m", "http.server", "8765", "--directory", "outputs/expected_model"],
       "port": 8765
+    },
+    {
+      "name": "prototype",
+      "runtimeExecutable": ".venv\\Scripts\\python.exe",
+      "runtimeArgs": ["-m", "http.server", "8766", "--directory", "prototype"],
+      "port": 8766
     }
   ]
 }
