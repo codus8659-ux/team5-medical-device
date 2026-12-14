@@ -25,6 +25,8 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 # 4) 가설 검정
 .venv\Scripts\python.exe src\04_hypothesis_tests.py          # 가설 H1~H4 → outputs/hypothesis/report.md (부트스트랩 포함 약 6분)
 
+.venv\Scripts\python.exe src\09_model_diagnostics.py         # 모형 진단(VIF 등) → outputs/diagnostics/
+
 # 5) 프로토타입 웹사이트 데이터
 .venv\Scripts\python.exe src\07_fetch_hospital_location.py   # (선택) API로 장비 보유 기관 주소·전화·좌표 → pdata/기관위치_주소.csv
 .venv\Scripts\python.exe src\05_build_prototype_data.py      # 본문 데이터 → prototype/data.js (02·04 결과 사용)
