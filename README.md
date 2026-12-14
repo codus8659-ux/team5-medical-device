@@ -21,6 +21,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 # 3) 보완 분석: 거리(생활권) 재판정  ※ 01d·01e·02 결과 필요
 .venv\Scripts\python.exe src\03_catchment_check.py           # 30km 생활권 판정 → outputs/catchment/catchment_*.csv
 .venv\Scripts\python.exe src\03b_catchment_sensitivity.py    # 생활권 정의 3가지 민감도 → outputs/catchment/sensitivity_*.csv
+.venv\Scripts\python.exe src\10_twin_city.py                 # 트윈 시티 매칭(정책 제언용 사례 비교, 가설 검정 아님) → outputs/twin/
 
 # 4) 가설 검정
 .venv\Scripts\python.exe src\04_hypothesis_tests.py          # 가설 H1~H4 → outputs/hypothesis/report.md (부트스트랩 포함 약 6분)
@@ -31,6 +32,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 .venv\Scripts\python.exe src\07_fetch_hospital_location.py   # (선택) API로 장비 보유 기관 주소·전화·좌표 → pdata/기관위치_주소.csv
 .venv\Scripts\python.exe src\05_build_prototype_data.py      # 본문 데이터 → prototype/data.js (02·04 결과 사용)
 .venv\Scripts\python.exe src\08_build_prototype_catchment.py # 보완 분석 챕터 데이터 → prototype/catchment.js (03b 결과 사용)
+.venv\Scripts\python.exe src\11_build_prototype_twin.py      # '제언: 트윈 시티' 섹션 데이터 → prototype/twin.js (10 결과 사용)
 ```
 
 | 단계 | 필요한 앞 단계 | 원자료 (pdata/) |
@@ -46,6 +48,8 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 | 04 | 02 | – |
 | 05 | 02, 04 (07 선택) | – |
 | 08 | 03b | – |
+| 10 | 01b, 01c, 01d, 03 | – |
+| 11 | 10 | – |
 
 `01b`·`01d`·`03`·`03b`는 원본 경계 파일이 필요합니다(35MB라 git 제외). 처음 한 번 받아 두세요:
 
@@ -74,6 +78,13 @@ New-Item -ItemType Directory -Force pdata\geo\raw; curl.exe -L -o pdata\geo\raw\
 - 민감도(`03b`): 30km 균등 / 거리감쇠(가우시안) / 상급종합병원만 100km
 - 관심 지역: 생활권÷기대 하위 25% + 관외 유출률 상위 25% + 거점 거리 상위 25% (상대 기준)
 - 한계와 해석: `docs/한계와_보완.md`
+
+## 10 트윈 시티 매칭 (정책 제언용 사례 비교, 가설 검정 아님)
+
+- 대상: 03의 관심 지역(모두 군). 후보: 관심 지역이 아닌 군
+- 바꿀 수 없는 조건(인구·고령·인구밀도·재정자립도·다른 시군구 거점까지 거리·상급종합까지 거리·섬 인구비율)이 가장 비슷하고,
+  생활권 장비÷수요 기대 ≥ 1, 관외 유출률이 5%p 이상 낮은 군을 최대 3곳(트윈) → 바꿀 수 있는 구조(병원·의원·의사·병상) 비교
+- 결과: `outputs/twin/` (twin_pairs·twin_levers·twin_balance_*.csv, twin_dashboard.html), 프로토타입 '제언: 트윈 시티' 섹션
 
 ## 04 가설 검정 (CT, MRI, 유방촬영)
 

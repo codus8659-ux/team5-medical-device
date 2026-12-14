@@ -156,6 +156,29 @@ footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;color:var(--sub);font-
 .ok3{color:#2d7a3e;font-weight:700;letter-spacing:1px}
 .ok2{color:var(--sub);letter-spacing:1px}
 @media(max-width:980px){.why{grid-template-columns:1fr}}
+/* 제언: 트윈 시티 */
+#twin,#catch,#hyps,#map{scroll-margin-top:110px}   /* 링크로 이동할 때 위쪽 고정 막대에 제목이 가리지 않게 */
+#tMapWrap svg{width:100%;height:auto;display:block;max-height:62vh}
+#tMapWrap path{stroke:#fff;stroke-width:.6;fill:#ecebe6}
+#tMapWrap path.tg{fill:var(--low);cursor:pointer}
+#tMapWrap path.tw{fill:#3a9d5d}
+#tMapWrap path.tg:hover{stroke:var(--ink);stroke-width:1.4}
+#tMapWrap path.sel{stroke:var(--ink);stroke-width:3}
+#tMapWrap line{stroke:var(--ink);stroke-width:1.6;pointer-events:none}
+#tMapWrap line.ref{stroke-dasharray:4 3;stroke:var(--sub)}
+#tMapWrap circle{fill:var(--ink);pointer-events:none}
+.tbtns{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.tbtns button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.tbtns button:hover{border-color:var(--ink)}
+.tbtns button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tbtns button.ref{color:var(--sub)}
+.tbtns button.ref[aria-pressed=true]{color:#fff}
+.tq{font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;margin-left:5px;white-space:nowrap}
+.tq-좋음{background:#e3f2e6;color:#2d7a3e}.tq-보통{background:#fdf2d9;color:#9a6a00}.tq-참고용,.tq-out{background:var(--low-bg);color:var(--low)}
+#tCmp td.n,#tCmp th.n{text-align:right}
+#tCmp td.better{color:#2d7a3e;font-weight:700}
+.smd-ok{color:#2d7a3e;font-weight:700}.smd-no{color:#c77700;font-weight:700}
+.tnone{margin-top:10px;padding:10px 14px;border-left:3px solid var(--low);background:var(--low-bg);border-radius:6px;font-size:14px}
 @media(max-width:980px){.nat-grid{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}main{grid-template-columns:1fr}.left{position:static}.kv{grid-template-columns:repeat(3,1fr)}.hyps{grid-template-columns:1fr}}
 /* 첫 화면 핵심 결과 3줄 */
 .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
@@ -283,6 +306,44 @@ footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;color:var(--sub);font-
   </div>
 </section>
 
+<section class="research" id="twin">
+  <div class="card">
+    <h2 id="tTitle">제언: 트윈 시티 — 조건이 비슷한 우수 지역에서 배우기</h2>
+    <p class="muted" style="margin-top:-6px">가설 검정이 아니라 <b>정책 제언을 위한 사례 비교</b>입니다. 위쪽 장비 선택을 따라 바뀝니다.</p>
+    <div class="explain" style="margin:0 0 16px">생활권으로 봐도 접근성이 취약한 관심 지역(모두 군)마다, 바꿀 수 없는 조건(인구, 고령인구비율, 인구밀도, 재정자립도,
+      다른 시군구 거점까지 거리, 상급종합병원까지 거리, 섬 인구비율)이 가장 비슷하면서 생활권 장비÷수요 기대 ≥ 1이고
+      관외 유출률이 5%p 이상 낮은 군을 최대 3곳 찾아(트윈), 바꿀 수 있는 구조(병원·의원·의사·병상)가 무엇이 다른지 비교했습니다.
+      다른 시군구 거점·상급종합병원까지 거리와 인구는 표준편차 1 이내 차이만 허용해, 위치나 인구 덕분에 좋아 보이는 경우를 뺐습니다.
+      사례 비교이며, 차이 나는 구조가 결과의 원인이라는 증명은 아닙니다.</div>
+    <div class="tiles" id="tTiles"></div>
+    <div class="nat-grid" style="margin-top:12px">
+      <div><h3>관심 지역(대상)과 1순위 트윈</h3><div id="tMapWrap"></div>
+        <div class="clegend"><span class="muted"><span class="sw" style="background:var(--low)"></span> 관심 지역(대상)</span>
+          <span class="muted"><span class="sw" style="background:#3a9d5d"></span> 트윈(우수 군)</span>
+          <span class="muted">— 실선: 1순위 짝 · 점선: 품질 '참고용' 또는 허용 범위 밖</span></div>
+        <p class="muted">대상(빨강)을 누르면 아래 비교 표가 그 지역으로 바뀝니다.</p></div>
+      <div><h3>트윈에서 공통으로 보이는 차이</h3>
+        <div class="scroll" style="max-height:none"><table id="tLevers"></table></div>
+        <p class="muted">대상마다 트윈(품질 좋음·보통) 평균과 비교한 Wilcoxon 부호순위 검정. 대상이 5곳이면 모두 같은 방향이어도 p가 0.0625 아래로 내려갈 수 없어 p값은 참고용입니다.</p>
+        <h3 style="margin-top:18px">매칭 품질 (조건별 표준화 평균차 |SMD|)</h3>
+        <table id="tBal"></table>
+        <p class="muted">|SMD| 0.25 이하(초록)면 대상과 트윈의 조건이 비슷하다고 봅니다. 매칭 전 = 대상 vs 다른 군 전체, 매칭 후 = 대상 vs 트윈(품질 좋음·보통).</p></div>
+    </div>
+    <h3 id="tCmpTitle" style="margin-top:22px">관심 지역별 비교</h3>
+    <div class="tbtns" id="tBtns"></div>
+    <div id="tNone"></div>
+    <div class="scroll" style="max-height:none;margin-top:10px"><table class="cmp" id="tCmp"></table></div>
+    <h3 style="margin-top:18px">이 분석의 한계</h3>
+    <ul class="muted" style="padding-left:18px;margin:0">
+      <li>대상 수가 적습니다(장비별 5~9곳). 차이 검정의 p값은 참고용입니다.</li>
+      <li>매칭 후에도 일부 조건은 대상과 트윈의 차이가 |SMD| 0.25를 넘습니다(위 매칭 품질 표의 주황).</li>
+      <li>조건이 비슷한 우수 군이 많지 않아, 같은 트윈이 여러 대상에 반복될 수 있습니다.</li>
+      <li>관외 유출률은 장비별 이용이 아니라 전체 진료(입원+외래) 기준입니다.</li>
+      <li>공공병원 여부·응급의료기관 지정·장비 공동활용 협약은 자료가 없어 비교하지 못했습니다.</li>
+    </ul>
+  </div>
+</section>
+
 <footer>
   <p><b>기대 대수</b>는 음이항 회귀 모형으로 계산했고, 목적에 따라 두 가지를 씁니다.
   <b>인프라 모형(M2)</b> = 인구 규모·고령인구 비율·재정자립도·지역 특성(수요) + 종합병원급 기관·병원·의원 밀도·병상(인프라). 지도, 과소 목록, 점검 목록, 지역 상세의 판정은 모두 M2 기준이며, <b>"병원·병상 규모에 비해 장비를 덜 갖췄는가"</b>를 봅니다(인구 구조와 의료기관 여건이 모두 비슷한 지역과 비교).
@@ -295,6 +356,7 @@ footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;color:var(--sub);font-
 
 <script src="data.js"></script>
 <script src="catchment.js"></script>
+<script src="twin.js"></script>
 <script>
 const D = window.APP_DATA;
 const EQ = D.equip;                       // {ct:'CT', mri:'MRI', mammo:'유방촬영'}
@@ -345,7 +407,7 @@ function renderSeg() {
   $('#eqSeg').innerHTML = EQK.map(k => `<button aria-pressed="${k === state.eq}" data-k="${k}">${EQ[k]}</button>`).join('');
   $('#eqSeg').querySelectorAll('button').forEach(b => b.onclick = () => setEq(b.dataset.k));
 }
-function setEq(k) { state.eq = k; renderSeg(); renderMap(); renderGap(); renderDetail(); renderNational(); renderList(); renderCatch(); }
+function setEq(k) { state.eq = k; renderSeg(); renderMap(); renderGap(); renderDetail(); renderNational(); renderList(); renderCatch(); renderTwin(); }
 
 // ---------------------------------------------------------------- 전국 현황
 function renderNational() {
@@ -579,6 +641,7 @@ function catchBox(r, k) {
     <span class="cbadge" style="background:${CCOL[c.cat] || 'var(--mid-bg)'};color:${['#8f2a17','#c4472f','#2f6fb0','#1d4a7a'].includes(CCOL[c.cat]) ? '#fff' : 'var(--ink)'}">${esc(cShort(c.cat))}</span>
     행정구역 기준 <b>${esc(c.vAdm)}</b> → 생활권 기준 <b>${esc(c.vDist)}</b>. ${why}
     ${c.concern ? `<div style="margin-top:8px;padding:8px 10px;border-left:3px solid var(--ink);background:var(--bg);border-radius:6px"><b>■ 관심 지역</b> — 30km 안에서 이용할 장비가 적고(하위 25%), 주민 진료비의 ${fmt(c.out, 0)}%가 관외에서 쓰이며, 가장 가까운 다른 지역 거점까지 ${fmt(c.hub, 1)}km(상위 25%)입니다. 위쪽 통계 판정으로는 드러나지 않는 접근성 취약 지역입니다.${concernEq.length === 3 ? ' <b>CT·MRI·유방촬영 세 장비 모두</b> 관심 지역입니다.' : concernEq.length > 1 ? ` (${concernEq.join('·')}에서 관심 지역)` : ''}</div>` : ''}
+    ${twinLine(r, k)}
   </div>`;
 }
 
@@ -870,6 +933,124 @@ function renderCatch() {
   ].filter(Boolean).map(t => `<li>${t}</li>`).join('');
 }
 
+// ---------------------------------------------------------------- 제언: 트윈 시티 (twin.js, src/11_build_prototype_twin.py)
+const T = window.TWIN_DATA || null;
+const tSel = {};                                   // 장비별로 고른 대상
+const T_INT = new Set(['인구', '인구밀도(명/km²)', '종합병원급 수', '일반병원 수', '관내 장비 대수']);
+const short = n => String(n).split(' ').slice(1).join(' ') || n;
+function tFmt(v, k) {                              // 10_twin_city.py 의 fmt 와 같은 규칙
+  if (v == null) return '–';
+  if (k === '보건의료원') return v >= 1 ? '있음' : '없음';
+  if (T_INT.has(k)) return fmt(v);
+  return Math.abs(v) >= 10 ? fmt(v, 1) : fmt(v, 2);
+}
+const tOk = p => p.q !== '참고용' && p.within === '안';
+function tBadge(p) {
+  return p.within === '안' ? `<span class="tq tq-${esc(p.q)}">${esc(p.q)}</span>` : `<span class="tq tq-out">범위 밖·참고</span>`;
+}
+function tSigLevers(x) { return x.levers.filter(l => l.p != null && l.p < 0.05 && l.w >= l.t); }
+function goTwin(target) {
+  if (!T) return;
+  tSel[state.eq] = target; renderTwin();
+  $('#twin').scrollIntoView({behavior: 'smooth'});
+}
+function buildTwinMap() {
+  const m = D.map, tip = $('#tip');
+  $('#tMapWrap').innerHTML = `<svg viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="트윈 시티 지도">` +
+    Object.entries(m.paths).map(([id, d]) => `<path data-id="${id}" d="${d}"/>`).join('') + '<g class="lines"></g></svg>';
+  $('#tMapWrap').querySelectorAll('path').forEach(p => {
+    p.onclick = () => { const n = R[p.dataset.id].full; if (T[state.eq].targets.includes(n)) { tSel[state.eq] = n; renderTwin(); } };
+    p.onmousemove = ev => {
+      const n = R[p.dataset.id].full, x = T[state.eq];
+      const asT = x.pairs.filter(q => q.t === n), asW = x.pairs.filter(q => q.w === n);
+      let s = `<b>${esc(n)}</b>`;
+      if (x.targets.includes(n)) s += `<br>관심 지역(대상) · 트윈: ${asT.length ? asT.map(q => esc(short(q.w)) + (tOk(q) ? '' : '(참고)')).join(', ') : '없음'}`;
+      if (asW.length) s += `<br>트윈 — 대상: ${[...new Set(asW.map(q => short(q.t)))].map(esc).join(', ')}`;
+      tip.innerHTML = s; tip.style.display = 'block'; tip.style.left = ev.clientX + 12 + 'px'; tip.style.top = ev.clientY + 12 + 'px';
+    };
+    p.onmouseleave = () => tip.style.display = 'none';
+  });
+}
+function paintTwin(x, sel) {
+  const svg = $('#tMapWrap svg'); if (!svg) return;
+  const tg = new Set(x.targets), tw = new Set(x.pairs.map(p => p.w));
+  const pathOf = {};
+  svg.querySelectorAll('path').forEach(p => {
+    const n = R[p.dataset.id].full; pathOf[n] = p;
+    p.classList.toggle('tg', tg.has(n)); p.classList.toggle('tw', !tg.has(n) && tw.has(n));
+    p.classList.toggle('sel', n === sel);
+  });
+  svg.querySelectorAll('path.tg, path.tw').forEach(p => svg.insertBefore(p, svg.querySelector('g.lines')));
+  if (pathOf[sel]) svg.insertBefore(pathOf[sel], svg.querySelector('g.lines'));
+  const ctr = n => { const b = pathOf[n].getBBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+  svg.querySelector('g.lines').innerHTML = x.pairs.filter(p => p.rank === 1 && pathOf[p.t] && pathOf[p.w]).map(p => {
+    const [x1, y1] = ctr(p.t), [x2, y2] = ctr(p.w);
+    return `<line class="${tOk(p) ? '' : 'ref'}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle cx="${x1}" cy="${y1}" r="2.2"/>`;
+  }).join('');
+}
+function renderTwin() {
+  if (!T) { $('#twin').style.display = 'none'; return; }
+  const k = state.eq, x = T[k], name = EQ[k];
+  $('#tTitle').textContent = `제언: 트윈 시티 — 조건이 비슷한 우수 지역에서 배우기 (${name})`;
+  // 타일
+  const sig = tSigLevers(x);
+  const best = [...x.levers].filter(l => l.p != null && l.w >= l.t).sort((a, b) => a.p - b.p)[0];
+  $('#tTiles').innerHTML = `
+    <div><b class="num" style="color:var(--low)">${x.targets.length}곳</b><span>관심 지역(대상, 모두 군)</span></div>
+    <div><b class="num" style="color:#2d7a3e">${x.usable.length}곳</b><span>품질 좋음·보통 트윈이 있는 대상 (비교 가능)</span></div>
+    <div><b class="num">${x.none.length}곳</b><span>같은 조건의 우수 군 없음${x.none.length ? ': ' + x.none.map(short).map(esc).join('·') : ''}</span></div>
+    <div><b class="num" style="font-size:${sig.length > 2 ? 15 : 18}px;line-height:1.35">${sig.length ? sig.map(l => esc(l.name.replace(/^인구1[천만]당 /, ''))).join('·') : '없음'}</b>
+      <span>트윈이 유의하게 많은 구조 (p&lt;0.05)${sig.length ? '' : best ? ` — 가장 가까운 것: ${esc(best.name)} ${esc(best.more)}, p=${fmt(best.p, 3)}` : ''}</span></div>`;
+  // 차이 요인 표
+  $('#tLevers').innerHTML = `<thead><tr><th>구조(바꿀 수 있는 것)</th><th class="n">대상 중앙값</th><th class="n">트윈 중앙값</th><th class="n">트윈이 더 많은 대상</th><th class="n">p</th></tr></thead><tbody>` +
+    x.levers.map(l => { const s = l.p != null && l.p < 0.05;
+      return `<tr${s ? ' style="font-weight:700"' : ''}><td>${esc(l.name)}</td><td class="n">${tFmt(l.t, l.name)}</td><td class="n">${tFmt(l.w, l.name)}</td><td class="n">${esc(l.more)}</td><td class="n">${l.p == null ? '–' : fmt(l.p, 3)}</td></tr>`; }).join('') + '</tbody>';
+  // 매칭 품질
+  const cls = v => Math.abs(v) <= 0.25 ? 'smd-ok' : 'smd-no';
+  $('#tBal').innerHTML = `<thead><tr><th>조건</th><th class="n">매칭 전</th><th class="n">매칭 후</th></tr></thead><tbody>` +
+    x.balance.map(b => `<tr><td>${esc(b.cond)}</td><td class="n ${cls(b.before)}">${fmt(Math.abs(b.before), 2)}</td><td class="n ${cls(b.after)}">${fmt(Math.abs(b.after), 2)}</td></tr>`).join('') + '</tbody>';
+  // 대상 버튼: 비교 가능 → 참고용만 → 우수 군 없음
+  const grade = t => x.usable.includes(t) ? 0 : x.none.includes(t) ? 2 : 1;
+  const order = [...x.targets].sort((a, b) => grade(a) - grade(b) || a.localeCompare(b, 'ko'));
+  if (!order.includes(tSel[k])) tSel[k] = order[0];
+  const sel = tSel[k];
+  $('#tBtns').innerHTML = order.map(t => `<button data-t="${esc(t)}" class="${grade(t) ? 'ref' : ''}" aria-pressed="${t === sel}" title="${grade(t) === 0 ? '품질 좋음·보통 트윈 있음' : grade(t) === 2 ? '같은 조건의 우수 군 없음' : '참고용 트윈만 있음'}">${esc(short(t))}</button>`).join('');
+  $('#tBtns').querySelectorAll('button').forEach(b => b.onclick = () => { tSel[k] = b.dataset.t; renderTwin(); });
+  // 우수 군 없음 안내
+  $('#tNone').innerHTML = x.none.length ? `<div class="tnone"><b>같은 조건의 우수 군이 없는 곳: ${x.none.map(esc).join(', ')}</b> → 지역 단위 벤치마킹보다 광역 대책(권역 거점 연계, 이동·원격 지원)이 필요한 곳.
+    비교 표에는 허용 범위 밖 가장 가까운 우수 군 1곳을 참고로 표시합니다.</div>` : '';
+  // 비교 표
+  const ps = x.pairs.filter(p => p.t === sel).sort((a, b) => a.rank - b.rank);
+  $('#tCmpTitle').textContent = `관심 지역별 비교 — ${sel}`;
+  if (!ps.length) {
+    $('#tCmp').innerHTML = `<tbody><tr><td class="muted">${esc(sel)}: 우수 기준(생활권 장비÷수요 기대 ≥ 1, 관외 유출률 5%p 이상 낮음)을 만족하는 군이 없어 비교할 트윈이 없습니다.</td></tr></tbody>`;
+  } else {
+    const tv = ps[0].tv;
+    const head = `<thead><tr><th></th><th class="n">${esc(short(sel))} (대상)</th>${ps.map(p => `<th class="n">${esc(short(p.w))}${tBadge(p)}</th>`).join('')}</tr></thead>`;
+    const secs = [['조건 (비슷해야 함)', x.sec.cond, false], ['결과 (트윈이 좋음)', x.sec.result, false], ['구조 (차이 요인)', x.sec.lever, true]];
+    const body = secs.map(([title, items, lever]) => `<tr class="sec"><td colspan="${ps.length + 2}">${title}</td></tr>` +
+      items.map(it => `<tr><td>${esc(it)}</td><td class="n">${tFmt(tv[it], it)}</td>${ps.map(p => {
+        const v = p.wv[it], better = lever && v != null && tv[it] != null && v > tv[it];
+        return `<td class="n${better ? ' better' : ''}">${tFmt(v, it)}</td>`; }).join('')}</tr>`).join('')).join('');
+    $('#tCmp').innerHTML = head + '<tbody>' + body + '</tbody>';
+  }
+  paintTwin(x, sel);
+}
+
+// 지역 상세 '생활권으로 보면' 안에 붙는 트윈 한 줄
+function twinLine(r, k) {
+  if (!T || !T[k]) return '';
+  const x = T[k], n = r.full, go = t => `<a href="#twin" onclick="event.preventDefault();goTwin('${esc(t)}')">`;
+  if (x.targets.includes(n)) {
+    const ps = x.pairs.filter(p => p.t === n).sort((a, b) => a.rank - b.rank);
+    if (!ps.length) return `<div class="muted" style="margin-top:8px">트윈: 우수 기준을 만족하는 군 없음 (${go(n)}'제언: 트윈 시티' 보기</a>)</div>`;
+    const names = ps.map(p => esc(short(p.w)) + (p.within === '안' ? '' : '(범위 밖·참고)')).join(', ');
+    return `<div style="margin-top:8px"><b>트윈:</b> ${names} (${go(n)}아래 '제언: 트윈 시티'에서 비교</a>)</div>`;
+  }
+  const of = [...new Set(x.pairs.filter(p => p.w === n).map(p => p.t))];
+  return of.length ? `<div style="margin-top:8px">${of.map(t => `${go(t)}${esc(short(t))}</a>`).join(', ')}의 <b>벤치마킹 대상(트윈)</b></div>` : '';
+}
+
 // ---------------------------------------------------------------- 첫 화면 핵심 결과 (숫자는 모두 데이터에서 계산)
 function renderKeys() {
   const H = D.hyp, go = id => `<a href="#${id}" onclick="event.preventDefault();document.getElementById('${id}').scrollIntoView({behavior:'smooth'})">`;
@@ -896,13 +1077,13 @@ function renderKeys() {
 }
 
 // ---------------------------------------------------------------- 시작
-renderSeg(); buildMap(); initSearch(); renderHyp(); renderGap(); renderKeys(); if (C) buildCatchMap();
+renderSeg(); buildMap(); initSearch(); renderHyp(); renderGap(); renderKeys(); if (C) buildCatchMap(); if (T) buildTwinMap();
 const start = location.hash.slice(1);
 state.id = R[start] ? start : (D.regions.find(r => r.name === '해남군') || D.regions[0]).id;
 $('#fSido').innerHTML = '<option value="">전체 시도</option>' + [...new Set(D.regions.map(r => r.sido))].map(s => `<option>${esc(s)}</option>`).join('');
 $('#fType').innerHTML = '<option value="">전체 지역유형</option>' + Object.keys(D.summary.typeStats).map(s => `<option>${esc(s)}</option>`).join('');
 $('#fSido').onchange = $('#fType').onchange = renderList;
-renderMap(); renderDetail(); renderNational(); renderList(); renderCatch();
+renderMap(); renderDetail(); renderNational(); renderList(); renderCatch(); renderTwin();
 $('#listTabs').querySelectorAll('button').forEach(b => b.onclick = () => { listTab = b.dataset.t; renderList(); });
 $('#mapMode').querySelectorAll('button').forEach(b => b.onclick = () => { state.mapMode = b.dataset.m; renderMap(); });
 $('#dlList').onclick = () => downloadTable($('#listTable'), `점검목록_${EQ[state.eq]}_${$('#listTabs [aria-pressed=true]').textContent}`);
