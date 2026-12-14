@@ -529,6 +529,37 @@ function explain(r, k) {
   return s;
 }
 
+// 지역 상세 안의 '생활권(30km)으로 보면' 요약 — 보완 분석(catchment.js)과 연결
+function catchBox(r, k) {
+  if (!window.CATCH_DATA) return '';
+  const c = CATCH_DATA[k].find(x => x.name === r.full); if (!c) return '';
+  const name = EQ[k];
+  const concernEq = EQK.filter(x => (CATCH_DATA[x].find(y => y.name === r.full) || {}).concern).map(x => EQ[x]);
+  const why = {
+    '여전히 과소': `경계 안으로 봐도, 주변 30km까지 넓혀 봐도 주민 수요에 비해 ${name}가 적습니다.`,
+    '숨은 과소': `경계 안 대수는 기대 수준이지만, 주변 인구와 나눠 쓰는 몫으로 보면 부족합니다.`,
+    '빠짐 (인접 지역이 보완)': `경계 안 ${name}는 적지만, 30km 안 이웃 지역 장비까지 보면 기대 수준입니다. 주민 진료비의 ${fmt(c.out, 0)}%가 다른 시군구에서 쓰입니다.`,
+    '변화 없음 (적정)': `생활권으로 봐도 판정이 같습니다(기대 수준).`,
+    '거점 역할 (주변과 나눠 씀)': `경계 안 ${name}는 많지만 주변 인구와 나눠 쓰면 기대 수준입니다. 외지 환자를 받는 거점입니다(순유입 ${fmt(c.net, 1)}배).`,
+    '숨은 과잉': `경계 안 대수는 기대 수준이지만, 가까운 이웃 지역 장비까지 이용할 수 있어 생활권으로는 많은 편입니다.`,
+    '여전히 과잉': `경계 안으로도, 생활권으로도 기대보다 많습니다. 주변 지역 환자를 받는 거점일 가능성이 큽니다.`,
+  }[c.cat] || '';
+  return `<div class="explain" style="background:#fff;border:1px solid var(--line)">
+    <div class="inst-tools" style="margin-bottom:8px"><b>생활권(30km)으로 보면 — ${name}</b>
+      <a class="dl" href="#catch" onclick="event.preventDefault();$('#catch').scrollIntoView({behavior:'smooth'})">보완 분석 보기 ↓</a></div>
+    <div class="kv" style="margin-bottom:8px">
+      <div><b class="num">${fmt(c.c30, 1)}대</b><span>30km 안 이용 가능 (경계 안 ${fmt(c.n)}대)</span></div>
+      <div><b class="num">${fmt(c.exp, 1)}대</b><span>주민 수요 기준 기대 (M1)</span></div>
+      <div><b class="num">${fmt(c.out, 0)}%</b><span>관외 진료 비율</span></div>
+      <div><b class="num">${fmt(c.hub, 1)}km</b><span>가장 가까운 다른 지역 거점</span></div>
+      <div><b class="num">${fmt(c.tert, 0)}km</b><span>가장 가까운 상급종합병원</span></div>
+    </div>
+    <span class="cbadge" style="background:${CCOL[c.cat] || 'var(--mid-bg)'};color:${['#8f2a17','#c4472f','#2f6fb0','#1d4a7a'].includes(CCOL[c.cat]) ? '#fff' : 'var(--ink)'}">${esc(cShort(c.cat))}</span>
+    행정구역 기준 <b>${esc(c.vAdm)}</b> → 생활권 기준 <b>${esc(c.vDist)}</b>. ${why}
+    ${c.concern ? `<div style="margin-top:8px;padding:8px 10px;border-left:3px solid var(--ink);background:var(--bg);border-radius:6px"><b>■ 관심 지역</b> — 30km 안에서 이용할 장비가 적고(하위 25%), 주민 진료비의 ${fmt(c.out, 0)}%가 관외에서 쓰이며, 가장 가까운 다른 지역 거점까지 ${fmt(c.hub, 1)}km(상위 25%)입니다. 위쪽 통계 판정으로는 드러나지 않는 접근성 취약 지역입니다.${concernEq.length === 3 ? ' <b>CT·MRI·유방촬영 세 장비 모두</b> 관심 지역입니다.' : concernEq.length > 1 ? ` (${concernEq.join('·')}에서 관심 지역)` : ''}</div>` : ''}
+  </div>`;
+}
+
 function renderDetail() {
   const box = $('#detail');
   if (!state.id) {
@@ -559,6 +590,7 @@ function renderDetail() {
     <h3>장비 보유 현황</h3>
     <div class="eqs">${EQK.map(x => eqCard(r, x)).join('')}</div>
     <div class="explain">${explain(r, k)}</div>
+    ${catchBox(r, k)}
   </section>
 
   <section class="card" style="margin-top:20px" id="simCard"></section>
