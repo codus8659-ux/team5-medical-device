@@ -336,8 +336,20 @@ def verdicts(h1, h2, h3, h4b):
     if (allr["p값"] < 0.05).all() and len(sig_vars) >= 2:
         out["H3"] = ("지지", "변수들의 영향이 지역유형마다 달랐다.")
     elif (allr["p값"] < 0.05).any():
-        names = ", ".join(sig_vars) if len(sig_vars) else "개별 변수 없음"
-        out["H3"] = ("부분 지지", f"영향이 지역유형마다 다르긴 했지만, 유의하게 다른 것은 {names}뿐이었다.")
+        # 장비마다 유의한 변수가 다를 수 있으므로 장비별로 묶어서 쓴다
+        groups = {}
+        for e in allr["장비"]:
+            s = var[(var["장비"] == e) & (var["p값"] < 0.05)]["검정"].str.replace(" × 지역유형", "")
+            groups.setdefault("·".join(s), []).append(e)
+        clauses = []
+        for i, (vs, es) in enumerate(groups.items()):
+            end = "다" if i == len(groups) - 1 else "고"
+            who = "·".join(es) + topic(es[-1])
+            if vs:
+                clauses.append(f"{who} {vs}{'만' if '·' not in vs else '이'} 유의했{end}")
+            else:
+                clauses.append(f"{who} 유의한 단일 변수가 없었{end}")
+        out["H3"] = ("부분 지지", "영향이 지역유형마다 달랐지만, 개별 변수로 보면 " + ", ".join(clauses) + ".")
     else:
         out["H3"] = ("기각", "변수들의 영향이 지역유형에 따라 유의하게 다르지 않았다.")
     a = h4b[h4b["방식"] == "절대값 차이"]
@@ -346,7 +358,22 @@ def verdicts(h1, h2, h3, h4b):
                  "농어촌형에서 재정자립도·종합병원급의 영향이 고령인구 비율보다 뚜렷하게 크다고 보기 어려웠다. "
                  "이 유형은 고령 비율이 30% 이상인 지역만 모여 있어 비교가 어려웠다." if k == 0 else
                  "농어촌형에서 재정자립도·종합병원급의 영향이 고령인구 비율보다 컸다.")
+    if k < len(a):
+        # 판정 기준(크기)과 별도로, 방향까지 본 참고 결과를 덧붙인다
+        sgn = h4b[(h4b["방식"] == "부호 포함 차이") & (h4b["추정값"] > 0) & (h4b["단측p(>0)"] < 0.05)]
+        for cmp_, g in sgn.groupby("비교", sort=False):
+            ps = "/".join(f"{p:.3f}" for p in g["단측p(>0)"])
+            out["H4"] = (out["H4"][0], out["H4"][1] + f" 다만 방향(부호)까지 보면 {'·'.join(g['장비'])}에서 "
+                         f"{cmp_.split(' − ')[0]}의 효과가 고령인구 비율보다 유의하게 컸다(단측 p={ps}).")
     return out
+
+
+def topic(word):
+    """주제 조사 은/는 (한글 받침 기준, 영문 약어 CT·MRI는 '는')."""
+    ch = word[-1]
+    if "가" <= ch <= "힣":
+        return "은" if (ord(ch) - 0xAC00) % 28 else "는"
+    return "는"
 
 
 def write_report(h1, h1c, h2, h3, h3c, h4c, h4b, n_rural, specs):
