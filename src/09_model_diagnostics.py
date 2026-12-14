@@ -4,15 +4,22 @@
    - M1 수요 모형, M2 인프라 모형(주 모형) : 226개 시군구 전체
    - H3·H4 4변수(인구·고령·재정자립도·종합병원급 유무) : 전체 + 지역유형별
    - 기준: 10 이상이면 심각, 5~10이면 주의 (일반적 기준)
-   (다음 항목은 이후 단계에서 추가: Moran's I, 0대 지역 점검, H4 전체 표본 상호작용)
+2) Moran's I (공간 자기상관) : 이웃 시군구끼리 값(잔차)이 비슷하게 몰려 있는가
+   - 대상: ① 인구 10만당 대수(원자료) ② M1 잔차 log((실제+0.5)/(M1 기대+0.5)) ③ M2 Pearson 잔차(주 모형)
+   - 이웃: 경계가 맞닿은 시군구(queen). 맞닿은 이웃이 없는 섬(울릉군 등)은 가장 가까운 1곳을 이웃으로
+     민감도: 중심점 기준 가장 가까운 6곳(kNN 6)
+   - 행 표준화 가중치, 무작위 순열 999회로 p값 (seed 고정)
+   - 해석: 잔차에 공간 자기상관이 크면 '이웃 지역 효과'가 모형에 빠졌다는 뜻 → 표준오차가 작게 나올 수 있음
+   (다음 항목은 이후 단계에서 추가: 0대 지역 점검, H4 전체 표본 상호작용)
 
-출력: outputs/diagnostics/vif.csv
+출력: outputs/diagnostics/vif.csv, outputs/diagnostics/moran.csv
 실행: python src/09_model_diagnostics.py   (02 실행 후)
 """
 import importlib.util
 import os
 import warnings
 
+import geopandas as gpd
 import numpy as np
 import pandas as pd
 from statsmodels.stats.outliers_influence import variance_inflation_factor
@@ -52,6 +59,66 @@ def vif_table(X, model, group):
     return rows
 
 
+GEO = os.path.join(ROOT, "pdata", "geo", "sigungu_226.geojson")
+RES = os.path.join(ROOT, "outputs", "expected_model", "residuals_{}.csv")
+EQS = {"CT": "인구10만당_CT", "MRI": "인구10만당_MRI", "유방촬영": None}
+
+
+def weights(gdf, kind):
+    """행 표준화 공간 가중치 행렬 (n×n). kind = 'queen' | 'knn6'"""
+    n = len(gdf)
+    g = gdf.to_crs(5179)                                   # 미터 단위 좌표(한국 TM)
+    cent = np.c_[g.geometry.centroid.x, g.geometry.centroid.y]
+    dist = np.sqrt(((cent[:, None, :] - cent[None, :, :]) ** 2).sum(-1))
+    np.fill_diagonal(dist, np.inf)
+    W = np.zeros((n, n))
+    if kind == "queen":
+        geom = g.geometry.buffer(50)                       # 50m 버퍼: 경계 파일의 미세한 틈 보정
+        for i in range(n):
+            W[i, geom.intersects(geom.iloc[i]).values] = 1
+        np.fill_diagonal(W, 0)
+        lonely = np.where(W.sum(1) == 0)[0]
+        for i in lonely:                                   # 맞닿은 이웃이 없는 섬 → 가장 가까운 1곳
+            W[i, np.argmin(dist[i])] = 1
+    else:
+        for i in range(n):
+            W[i, np.argsort(dist[i])[:6]] = 1
+        lonely = np.array([], dtype=int)
+    return W / W.sum(1, keepdims=True), [gdf["지역명"].iloc[i] for i in lonely]
+
+
+def moran(x, W, rng, perm=999):
+    z = x - x.mean()
+    I = len(x) / W.sum() * (z @ W @ z) / (z @ z)
+    sims = np.array([(lambda p: len(x) / W.sum() * (p @ W @ p) / (p @ p))(rng.permutation(z)) for _ in range(perm)])
+    p = (np.sum(sims >= I) + 1) / (perm + 1) if I >= sims.mean() else (np.sum(sims <= I) + 1) / (perm + 1)
+    return I, sims.mean(), p
+
+
+def run_moran(df):
+    gdf = gpd.read_file(GEO)
+    rows, rng = [], np.random.default_rng(20251231)
+    Ws = {k: weights(gdf, k) for k in ("queen", "knn6")}
+    print("맞닿은 이웃이 없어 최근접 1곳을 이웃으로 둔 지역:", Ws["queen"][1])
+    for eq in EQS:
+        r = pd.read_csv(RES.format(eq), encoding="utf-8-sig")
+        r = gdf[["지역명"]].merge(r, on="지역명", how="left")
+        assert r["실제"].notna().all(), "경계와 잔차 파일의 지역명이 맞지 않음"
+        vals = {"인구 10만당 대수(원자료)": r["실제"] / r["인구_총"] * 1e5,
+                "M1 잔차(수요 모형)": np.log((r["실제"] + 0.5) / (r["기대_M1수요"] + 0.5)),
+                "M2 잔차(인프라 모형, 주 모형)": r["Pearson잔차"]}
+        for name, v in vals.items():
+            for k, (W, _) in Ws.items():
+                I, EI, p = moran(v.to_numpy(float), W, rng)
+                rows.append({"장비": eq, "대상": name, "이웃 정의": {"queen": "경계 맞닿음", "knn6": "가장 가까운 6곳"}[k],
+                             "Moran_I": round(I, 3), "기대값(무작위)": round(EI, 3), "p값(순열 999)": round(p, 3)})
+    out = pd.DataFrame(rows)
+    out["판단"] = np.where(out["p값(순열 999)"] < 0.05,
+                         np.where(out["Moran_I"] > 0, "유의한 군집(이웃끼리 비슷)", "유의한 분산(이웃끼리 반대)"), "공간 패턴 없음")
+    out.to_csv(os.path.join(OUT, "moran.csv"), index=False, encoding="utf-8-sig")
+    print(out.to_string(index=False))
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     df, optional = m02.load_data()          # 02와 같은 변수 변환(log 등)·병상 결합
@@ -68,6 +135,8 @@ def main():
     out["판단"] = np.select([out["VIF"] >= 10, out["VIF"] >= 5], ["심각(≥10)", "주의(5~10)"], "문제 없음(<5)")
     out.to_csv(os.path.join(OUT, "vif.csv"), index=False, encoding="utf-8-sig")
     print(out.to_string(index=False))
+    print()
+    run_moran(df)
 
 
 if __name__ == "__main__":
