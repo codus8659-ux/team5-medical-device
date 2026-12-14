@@ -340,16 +340,17 @@ def verdicts(h1, h2, h3, h4b):
         groups = {}
         for e in allr["장비"]:
             s = var[(var["장비"] == e) & (var["p값"] < 0.05)]["검정"].str.replace(" × 지역유형", "")
-            groups.setdefault("·".join(s), []).append(e)
+            groups.setdefault("·".join(v.replace("(log)", "").strip() for v in s), []).append(e)
         clauses = []
         for i, (vs, es) in enumerate(groups.items()):
             end = "다" if i == len(groups) - 1 else "고"
-            who = "·".join(es) + topic(es[-1])
+            who = "·".join(es) + josa(es[-1], "은", "는")
             if vs:
-                clauses.append(f"{who} {vs}{'만' if '·' not in vs else '이'} 유의했{end}")
+                clauses.append(f"{who} {vs}의 영향{'만' if '·' not in vs else '이'} 유형별로 뚜렷하게 달랐{end}")
             else:
-                clauses.append(f"{who} 유의한 단일 변수가 없었{end}")
-        out["H3"] = ("부분 지지", "영향이 지역유형마다 달랐지만, 개별 변수로 보면 " + ", ".join(clauses) + ".")
+                clauses.append(f"{who} 어느 한 변수의 차이로 좁혀지지 않았{end}")
+        out["H3"] = ("부분 지지", "변수들의 영향이 지역유형마다 달랐다. 다만 변수를 하나씩 따로 보면, "
+                     + ", ".join(clauses) + ".")
     else:
         out["H3"] = ("기각", "변수들의 영향이 지역유형에 따라 유의하게 다르지 않았다.")
     a = h4b[h4b["방식"] == "절대값 차이"]
@@ -361,19 +362,22 @@ def verdicts(h1, h2, h3, h4b):
     if k < len(a):
         # 판정 기준(크기)과 별도로, 방향까지 본 참고 결과를 덧붙인다
         sgn = h4b[(h4b["방식"] == "부호 포함 차이") & (h4b["추정값"] > 0) & (h4b["단측p(>0)"] < 0.05)]
+        n_eq = h4b["장비"].nunique()
         for cmp_, g in sgn.groupby("비교", sort=False):
-            ps = "/".join(f"{p:.3f}" for p in g["단측p(>0)"])
-            out["H4"] = (out["H4"][0], out["H4"][1] + f" 다만 방향(부호)까지 보면 {'·'.join(g['장비'])}에서 "
-                         f"{cmp_.split(' − ')[0]}의 효과가 고령인구 비율보다 유의하게 컸다(단측 p={ps}).")
+            ps = "/".join(f"{p:.3f}" for p in g["단측p(>0)"])   # 단측 p (보고서 표의 '단측p(>0)')
+            where = "세 장비 모두" if len(g) == n_eq == 3 else "·".join(g["장비"]) + "에서"
+            v = cmp_.split(" − ")[0]
+            out["H4"] = (out["H4"][0], out["H4"][1] + " 다만 크기가 아니라 '장비를 늘리는 쪽으로 얼마나 작용하는가'로 "
+                         f"비교하면, {where} {v}{josa(v, '이', '가')} 고령인구 비율보다 유의하게 컸다(p={ps}).")
     return out
 
 
-def topic(word):
-    """주제 조사 은/는 (한글 받침 기준, 영문 약어 CT·MRI는 '는')."""
+def josa(word, with_final, without_final):
+    """받침 유무로 조사 선택 (예: 은/는, 이/가). 영문 약어 CT·MRI는 받침 없음으로 본다."""
     ch = word[-1]
     if "가" <= ch <= "힣":
-        return "은" if (ord(ch) - 0xAC00) % 28 else "는"
-    return "는"
+        return with_final if (ord(ch) - 0xAC00) % 28 else without_final
+    return without_final
 
 
 def write_report(h1, h1c, h2, h3, h3c, h4c, h4b, n_rural, specs):
