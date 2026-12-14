@@ -218,6 +218,7 @@ footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;color:var(--sub);font-
       <button data-t="prio" aria-pressed="true">우선 점검 순위</button>
       <button data-t="zero" aria-pressed="false">장비가 없는 지역</button>
       <button data-t="over" aria-pressed="false">기대보다 많은 지역</button>
+      <button data-t="catch" aria-pressed="false">생활권 사각지대</button>
     </div>
     <p class="muted" id="listNote" style="margin-top:0"></p>
     <div class="scroll" style="max-height:440px"><table id="listTable"></table></div>
@@ -390,6 +391,19 @@ function renderList() {
     total = list.length;
     rows = list.filter(pass).map(r => { const e = r.eq[k]; return `<tr class="click" data-id="${r.id}"><td>${esc(r.full)}</td><td class="muted">${esc(r.type)}</td><td class="n">${fmt(r.pop / 1e4, 1)}만</td><td class="n">${fmt(r.aged, 1)}%</td>
       <td class="n" style="${e.exp >= 1 ? 'color:var(--low);font-weight:700' : ''}">${fmt(e.exp, 1)}</td><td>${e.near ? esc(R[e.near.id].full) : '–'}</td><td class="n">${e.near ? '약 ' + e.near.km + 'km' : '–'}</td></tr>`; });
+  } else if (listTab === 'catch') {
+    // 보완 분석(생활권 30km)의 관심 지역: 위쪽 통계 판정(M2)으로는 '기대 수준'이라 앞 탭에 잘 안 나오는 곳
+    const C = window.CATCH_DATA || {};
+    const row = (x, name) => (C[x] || []).find(y => y.name === name);
+    const ce = r => EQK.filter(x => (row(x, r.full) || {}).concern);
+    const list = D.regions.filter(r => ce(r).length > 0);
+    list.sort((a, b) => ce(b).length - ce(a).length || (row('ct', b.full)?.hub || 0) - (row('ct', a.full)?.hub || 0));
+    note = `보완 분석(생활권 30km)에서 '관심 지역'으로 나온 시군구 ${list.length}곳. 관심 지역 = 30km 안에서 이용할 장비가 주민 수요(M1) 대비 하위 25% + 주민 진료비의 관외 비율 상위 25% + 가장 가까운 다른 지역 거점까지 거리 상위 25%. ${(() => { const u = list.filter(r => EQK.some(x => r.eq[x].verdict === '과소')).length; return u === 0 ? `이 ${list.length}곳은 통계 판정(M2)으로는 세 장비 모두 '과소'가 아닙니다. 통계 판정만으로는 부족 지역으로 잡히지 않는 접근성 취약 지역입니다.` : `이 중 ${list.length - u}곳은 통계 판정(M2)으로는 어느 장비도 '과소'가 아닙니다.`; })()} 순서: 관심 장비 수 → 거점 거리. 칸의 숫자는 생활권 장비÷기대, ■ = 그 장비에서 관심 지역.`;
+    head = `<th>지역</th><th>유형</th>${EQK.map(x => `<th class="n">${EQ[x]}</th>`).join('')}<th class="n">관심 장비</th><th class="n">관외 진료</th><th class="n">거점 거리</th><th class="n">상급종합</th><th>통계 판정(M2, ${EQ[k]})</th>`;
+    total = list.length;
+    rows = list.filter(pass).map(r => { const c = row('ct', r.full) || {}; return `<tr class="click" data-id="${r.id}"><td>${esc(r.full)}</td><td class="muted">${esc(r.type)}</td>
+      ${EQK.map(x => { const y = row(x, r.full) || {}; return `<td class="n" style="${y.concern ? 'font-weight:700' : 'color:var(--sub)'}">${y.concern ? '■ ' : ''}${fmt(y.ratio, 2)}</td>`; }).join('')}
+      <td class="n">${ce(r).length}</td><td class="n">${fmt(c.out, 0)}%</td><td class="n">${fmt(c.hub, 1)}km</td><td class="n">${fmt(c.tert, 0)}km</td><td>${badge(r.eq[k])} ${esc(r.eq[k].verdict)}</td></tr>`; });
   } else {
     const list = D.regions.filter(r => r.eq[k].verdict === '과잉').sort((a, b) => b.eq[k].ratio - a.eq[k].ratio);
     note = `${EQ[k]}가 기대보다 유의하게 많은 시군구 ${list.length}곳. 주변 지역 환자까지 받는 거점(대학병원·대형병원 소재지)일 가능성이 있어, '과잉'이 곧 낭비를 뜻하지는 않습니다.`;
