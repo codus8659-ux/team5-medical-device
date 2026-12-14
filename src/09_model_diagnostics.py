@@ -16,9 +16,13 @@
      (모수적 부트스트랩, 양쪽 각 0.025 기준)
    - 같은 변수로 영과잉 음이항(ZINB, 0대가 될 확률 = 상수)을 적합해 AIC 비교 (AIC가 작을수록 좋음)
    - 전체 + 초고령 농어촌형(0대가 많은 유형)
-   (다음 항목은 이후 단계에서 추가: H4 전체 표본 상호작용)
-
-출력: outputs/diagnostics/vif.csv, moran.csv, zeros.csv
+4) H4 전체 표본 상호작용 : 초고령 농어촌형 81곳만 따로 적합하는 대신, 226곳 전체에서
+   4변수 × 지역유형 상호작용 음이항(H3 모형과 같음, 농어촌형을 기준범주로 둠)을 적합해 농어촌형의 기울기를 추정
+   - 장점: 과산포(alpha)를 전체 표본에서 함께 추정 → 81곳만 쓸 때보다 안정적
+   - 표준화 두 가지: ① 농어촌형 안의 SD (04의 H4와 같은 기준) ② 전국 226곳의 SD
+     (②는 '고령 비율 범위가 좁아 고령 효과가 작게 나온다'는 H4 한계를 덜어 낸 비교: 전국 기준 1SD 차이의 효과)
+   - 부트스트랩 1,000회(지역유형별로 따로 복원추출해 유형별 표본 수 유지), 04와 같은 대비·단측 p
+출력: outputs/diagnostics/vif.csv, moran.csv, zeros.csv, h4_full_sample.csv
 실행: python src/09_model_diagnostics.py   (02 실행 후)
 """
 import importlib.util
@@ -177,6 +181,56 @@ def run_zeros(df, specs):
     print(out.to_string(index=False))
 
 
+def run_h4_full(df):
+    m04 = load_module("m04", "04_hypothesis_tests.py")
+    V, RURAL, others = m04.H34_VARS, m04.RURAL, [t for t in m04.TYPES if t != m04.RURAL]
+
+    def design(d):
+        X = d[V].astype(float) - df[V].astype(float).mean()        # 전국 평균으로 중심화 (기울기는 불변)
+        cols = {v: X[v] for v in V}
+        for t in others:                                            # 농어촌형 = 기준범주 → 주효과가 농어촌형 기울기
+            dm = (d["지역유형"] == t).astype(float)
+            cols[f"유형_{t}"] = dm
+            for v in V:
+                cols[f"{v}×{t}"] = X[v] * dm
+        return pd.DataFrame(cols)
+
+    sd_rural = df.loc[df["지역유형"] == RURAL, V].astype(float).std(ddof=1)
+    sd_all = df[V].astype(float).std(ddof=1)
+    rng, rows = np.random.default_rng(m04.SEED), []
+    groups = [np.where(df["지역유형"].to_numpy() == t)[0] for t in m04.TYPES]
+    for label, col in m04.TARGETS.items():
+        y = df[col].astype(float)
+        r = m04.fit_nb(design(df), y)
+        b = r.params[V]
+        draws = []
+        for _ in range(m04.N_BOOT):
+            idx = np.concatenate([rng.choice(g, len(g)) for g in groups])
+            bs = df.iloc[idx].reset_index(drop=True)
+            if bs.loc[bs["지역유형"] == RURAL, "종합병원급_유무"].nunique() < 2:
+                continue
+            rb = m04.fit_nb(design(bs), bs[col].astype(float))
+            if rb is not None:
+                draws.append(rb.params[V])
+        draws = pd.DataFrame(draws)
+        for sdname, sd in (("농어촌형 안의 SD(04와 같음)", sd_rural), ("전국 SD", sd_all)):
+            beta, bd = b * sd, draws * sd
+            for a, c in m04.H4_CONTRASTS:
+                for kind, fn in [("절대값 차이", np.abs), ("부호 포함 차이", lambda z: z)]:
+                    est = fn(beta[a]) - fn(beta[c])
+                    s = m04.boot_summary(est, fn(bd[a]) - fn(bd[c]))
+                    rows.append({"장비": label, "표준화 기준": sdname, "비교": f"{m04.VAR_KO[a]} − {m04.VAR_KO[c]}",
+                                 "방식": kind, "표준화계수_앞": round(beta[a], 3), "표준화계수_뒤": round(beta[c], 3),
+                                 "추정값": round(est, 3), "CI_하한": round(s["CI_하한"], 3), "CI_상한": round(s["CI_상한"], 3),
+                                 "단측p(>0)": round(s["단측p(>0)"], 3), "유효반복": s["유효반복"],
+                                 "판정(α=.05)": "지지" if (est > 0 and s["단측p(>0)"] < 0.05) else "기각",
+                                 "모형": m04.family(r)})
+    out = pd.DataFrame(rows)
+    out.to_csv(os.path.join(OUT, "h4_full_sample.csv"), index=False, encoding="utf-8-sig")
+    print("SD 농어촌형:", sd_rural.round(3).to_dict(), "/ 전국:", sd_all.round(3).to_dict())
+    print(out.drop(columns=["유효반복"]).to_string(index=False))
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     df, optional = m02.load_data()          # 02와 같은 변수 변환(log 등)·병상 결합
@@ -197,6 +251,8 @@ def main():
     run_moran(df)
     print()
     run_zeros(df, specs)
+    print()
+    run_h4_full(df)
 
 
 if __name__ == "__main__":
