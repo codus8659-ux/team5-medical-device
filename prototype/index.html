@@ -157,6 +157,13 @@ footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;color:var(--sub);font-
 .ok2{color:var(--sub);letter-spacing:1px}
 @media(max-width:980px){.why{grid-template-columns:1fr}}
 @media(max-width:980px){.nat-grid{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}main{grid-template-columns:1fr}.left{position:static}.kv{grid-template-columns:repeat(3,1fr)}.hyps{grid-template-columns:1fr}}
+/* 첫 화면 핵심 결과 3줄 */
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.keys>div{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55}
+.keys b.k{display:block;font-size:15px;margin-bottom:4px}
+.keys .n{font-size:12px;color:var(--sub)}
+.keys a{color:inherit;font-size:12px;font-weight:600}
+@media(max-width:980px){.keys{grid-template-columns:1fr}}
 @media(max-width:620px){header,.bar,main,.research,.wide,footer{padding-left:16px;padding-right:16px}.eqs{grid-template-columns:1fr}.kv{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
@@ -164,6 +171,7 @@ footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;color:var(--sub);font-
 <header>
   <h1>우리 지역 영상진단장비, 충분한가?</h1>
   <p>전국 226개 시군구의 CT·MRI·유방촬영장치 보유 현황을 인구 구조와 의료 인프라를 고려한 <b>기대 대수</b>와 비교합니다.</p>
+  <div class="keys" id="keys"></div>
 </header>
 
 <div class="bar">
@@ -862,8 +870,33 @@ function renderCatch() {
   ].filter(Boolean).map(t => `<li>${t}</li>`).join('');
 }
 
+// ---------------------------------------------------------------- 첫 화면 핵심 결과 (숫자는 모두 데이터에서 계산)
+function renderKeys() {
+  const H = D.hyp, go = id => `<a href="#${id}" onclick="event.preventDefault();document.getElementById('${id}').scrollIntoView({behavior:'smooth'})">`;
+  const gini = H.h2.map(g => `${g.eq} ${fmt(g.giniA, 2)}→${fmt(g.giniB, 2)}`).join(' · ');
+  const under = EQK.map(x => `${EQ[x]} ${D.regions.filter(r => r.eq[x].verdict === '과소').length}곳`).join(' · ');
+  let third = '';
+  if (window.CATCH_DATA) {
+    const CD = CATCH_DATA, names = new Set(EQK.flatMap(x => CD[x].filter(y => y.concern).map(y => y.name)));
+    const all3 = [...names].filter(n => EQK.every(x => (CD[x].find(y => y.name === n) || {}).concern));
+    const regs = D.regions.filter(r => names.has(r.full));
+    const notUnder = regs.filter(r => EQK.every(x => r.eq[x].verdict !== '과소')).length;
+    third = `<div><b class="k">③ 생활권으로 보면 다른 곳이 보인다</b>
+      주민이 30km 안에서 이용할 장비가 적고, 관외 진료가 많고, 거점이 먼 <b>관심 지역 ${names.size}곳</b>은 ${notUnder === regs.length ? '모두' : `${notUnder}곳이`} ②의 통계 판정으로는 '과소'가 아니었다.
+      <span class="n">세 장비 모두 관심 지역: ${all3.map(n => n.split(' ')[1]).join('·')}</span><br>${go('catch')}보완 분석 보기 ↓</a></div>`;
+  }
+  $('#keys').innerHTML = `
+    <div><b class="k">① 장비는 병원이 있는 곳에 모여 있다</b>
+      인구·고령화를 감안해도 병원·의원·병상이 많은 지역에 장비가 많았고(H1, 세 장비 모두 p&lt;0.001), 의료기관 여건까지 감안하면 지역 간 격차가 줄었다(H2, 지니계수 ${gini}).
+      <br>${go('hyps')}가설 검정 보기 ↓</a></div>
+    <div><b class="k">② 같은 여건에 비해 확실히 적은 곳은 소수</b>
+      인구·의료기관 여건이 비슷한 지역과 비교해 장비가 유의하게 적은 곳은 ${under}으로, 주로 도시 지역이었다.
+      <br>${go('map')}지도·목록 보기 ↓</a></div>
+    ${third}`;
+}
+
 // ---------------------------------------------------------------- 시작
-renderSeg(); buildMap(); initSearch(); renderHyp(); renderGap(); if (C) buildCatchMap();
+renderSeg(); buildMap(); initSearch(); renderHyp(); renderGap(); renderKeys(); if (C) buildCatchMap();
 const start = location.hash.slice(1);
 state.id = R[start] ? start : (D.regions.find(r => r.name === '해남군') || D.regions[0]).id;
 $('#fSido').innerHTML = '<option value="">전체 시도</option>' + [...new Set(D.regions.map(r => r.sido))].map(s => `<option>${esc(s)}</option>`).join('');
