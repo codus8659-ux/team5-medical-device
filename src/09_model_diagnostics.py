@@ -10,9 +10,15 @@
      민감도: 중심점 기준 가장 가까운 6곳(kNN 6)
    - 행 표준화 가중치, 무작위 순열 999회로 p값 (seed 고정)
    - 해석: 잔차에 공간 자기상관이 크면 '이웃 지역 효과'가 모형에 빠졌다는 뜻 → 표준오차가 작게 나올 수 있음
-   (다음 항목은 이후 단계에서 추가: 0대 지역 점검, H4 전체 표본 상호작용)
+3) 0대 지역 점검 (ZINB 필요성) : 장비가 0대인 시군구가 음이항 모형이 예상하는 것보다 많은가
+   - 기대 0대 수 = Σ P(Y=0 | 지역별 기대 대수, alpha)  — 02와 같은 음이항(NB2) 적합
+   - p값: 적합된 음이항에서 226개 지역을 2,000번 모의 생성해 '0대 지역 수'가 실제 이상/이하인 비율
+     (모수적 부트스트랩, 양쪽 각 0.025 기준)
+   - 같은 변수로 영과잉 음이항(ZINB, 0대가 될 확률 = 상수)을 적합해 AIC 비교 (AIC가 작을수록 좋음)
+   - 전체 + 초고령 농어촌형(0대가 많은 유형)
+   (다음 항목은 이후 단계에서 추가: H4 전체 표본 상호작용)
 
-출력: outputs/diagnostics/vif.csv, outputs/diagnostics/moran.csv
+출력: outputs/diagnostics/vif.csv, moran.csv, zeros.csv
 실행: python src/09_model_diagnostics.py   (02 실행 후)
 """
 import importlib.util
@@ -22,6 +28,7 @@ import warnings
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+import statsmodels.api as sm
 from statsmodels.stats.outliers_influence import variance_inflation_factor
 from statsmodels.tools import add_constant
 
@@ -119,6 +126,57 @@ def run_moran(df):
     print(out.to_string(index=False))
 
 
+def p_zero(mu, alpha):
+    return np.exp(-mu) if alpha <= 1e-5 else (1 + alpha * mu) ** (-1 / alpha)
+
+
+def fit_zinb(X, y):
+    """영과잉 음이항(0대 확률 = 상수). 수렴 실패 시 None."""
+    from statsmodels.discrete.count_model import ZeroInflatedNegativeBinomialP
+    Xc = sm.add_constant(X)
+    try:
+        r = ZeroInflatedNegativeBinomialP(y, Xc, exog_infl=np.ones((len(y), 1)), p=2).fit(disp=0, maxiter=2000, method="bfgs")
+        ok = r.mle_retvals.get("converged", False) and np.isfinite(r.llf)
+        return r if ok else None
+    except Exception:
+        return None
+
+
+def run_zeros(df, specs):
+    rng, rows = np.random.default_rng(20251231), []
+    rural = (df["지역유형"] == "초고령농어촌형").to_numpy()
+    for label, col in m02.TARGETS.items():
+        y = df[col].astype(float)
+        for spec in ("M1_수요", "M2_인프라"):
+            X = df[specs[spec]].astype(float)
+            nb = m02.fit_nb(X, y)
+            mu, a = m02.predict_glm(nb, X), m02.nb_alpha(nb)
+            p0 = p_zero(mu, a)
+            # 모수적 부트스트랩: 적합된 음이항에서 0대 지역 수의 분포
+            if a <= 1e-5:
+                sim = rng.poisson(mu, size=(2000, len(mu)))
+            else:
+                sim = rng.negative_binomial(1 / a, 1 / (1 + a * mu), size=(2000, len(mu)))
+            z = zinb_aic = None
+            if spec == "M2_인프라":
+                z = fit_zinb(X, y)
+            for grp, mask in (("전체", np.ones(len(y), bool)), ("초고령농어촌형", rural)):
+                obs = int((y[mask] == 0).sum())
+                sim0 = (sim[:, mask] == 0).sum(1)
+                rows.append({"장비": label, "모형": spec, "대상": grp, "n": int(mask.sum()),
+                             "실제 0대 지역": obs, "모형 기대 0대": round(p0[mask].sum(), 1),
+                             "모의 95% 범위": f"{int(np.percentile(sim0, 2.5))}~{int(np.percentile(sim0, 97.5))}",
+                             "p값(실제 이상)": round((np.sum(sim0 >= obs) + 1) / 2001, 3),
+                             "p값(실제 이하)": round((np.sum(sim0 <= obs) + 1) / 2001, 3),
+                             "AIC_음이항": round(nb.aic, 1) if grp == "전체" else None,
+                             "AIC_ZINB": (round(z.aic, 1) if z is not None else "수렴 실패") if (spec == "M2_인프라" and grp == "전체") else None})
+    out = pd.DataFrame(rows)
+    out["판단"] = np.select([out["p값(실제 이상)"] < 0.025, out["p값(실제 이하)"] < 0.025],
+                          ["0대가 모형보다 많음(영과잉 의심)", "0대가 모형보다 적음(영과잉 아님)"], "모형 예상 범위 안")
+    out.to_csv(os.path.join(OUT, "zeros.csv"), index=False, encoding="utf-8-sig")
+    print(out.to_string(index=False))
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     df, optional = m02.load_data()          # 02와 같은 변수 변환(log 등)·병상 결합
@@ -137,6 +195,8 @@ def main():
     print(out.to_string(index=False))
     print()
     run_moran(df)
+    print()
+    run_zeros(df, specs)
 
 
 if __name__ == "__main__":
