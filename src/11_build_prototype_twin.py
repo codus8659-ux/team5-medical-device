@@ -4,7 +4,7 @@
       outputs/catchment/catchment_*.csv  (관심 지역 전체 목록: 트윈 후보가 하나도 없는 대상까지 세기 위해)
 출력: prototype/twin.js  (window.TWIN_DATA = {ct: {...}, mri: {...}, mammo: {...}})
 
-프로토타입의 '제언: 트윈 시티' 섹션이 이 파일을 읽는다. 정책 제언(사례 비교)용이며 가설 검정이 아님.
+프로토타입의 '사례 비교: 조건이 비슷한 군과 무엇이 다른가' 섹션이 이 파일을 읽는다. 사례 비교이며 가설 검정이 아님.
 """
 import importlib.util
 import json
