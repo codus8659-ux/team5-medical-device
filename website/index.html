@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>우리 지역 영상진단장비, 충분한가?</title>
 <!--
-  일반인용 웹사이트 (탭으로 나눈 화면). 연구용 한 페이지 버전은 index.html.
-  데이터: data.js (05_build_prototype_data.py), catchment.js (08_build_prototype_catchment.py)
-  화면 주소: #/region  #/under  #/results  #/catch  #/method  (뒤로 가기·링크 공유 가능)
+  일반인용 웹사이트 (탭으로 나눈 화면). 이전 프로토타입(연구용 한 페이지)은 ../prototype/index.html 에 그대로 둠.
+  데이터는 이전 프로토타입과 같은 파일을 씀 (숫자가 어긋나지 않게):
+    ../prototype/data.js (05_build_prototype_data.py), ../prototype/catchment.js (08_build_prototype_catchment.py)
+  화면 주소: #/region  #/region/지역코드  #/under  #/results  #/catch  #/method  (뒤로 가기·링크 공유 가능)
 -->
 <style>
 :root{
@@ -256,8 +257,8 @@ footer{max-width:1280px;margin:0 auto;padding:0 28px 40px;color:var(--faint);fon
 <footer id="foot"></footer>
 <div class="tip" id="tip"></div>
 
-<script src="data.js"></script>
-<script src="catchment.js"></script>
+<script src="../prototype/data.js"></script>
+<script src="../prototype/catchment.js"></script>
 <script>
 const D = window.APP_DATA;
 const C = window.CATCH_DATA || null;
@@ -557,7 +558,7 @@ function initSearch() {
 $('#home').onclick = () => nav('region', null);
 window.addEventListener('popstate', () => { const h = parseHash(); nav(h.page, h.id, false); });
 $('#foot').innerHTML = `자료: 건강보험심사평가원 의료장비 상세 현황(2025.12), KOSIS 요양기관·인구·의료인력 통계, 지방재정 재정자립도. 세종·제주 제외, 일반구는 소속 시로 합산 · 분석 대상 ${fmt(D.regions.length)}개 시군구
-  · <a href="index.html" style="color:inherit">연구용 한 페이지 버전</a>`;
+  · <a href="../prototype/index.html" style="color:inherit">이전 프로토타입(연구용 한 페이지)</a>`;
 renderSeg();
 { const h = parseHash(); state.page = h.page; state.id = h.id; show(true); }
 </script>

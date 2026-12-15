@@ -12,6 +12,12 @@
       "runtimeExecutable": ".venv\\Scripts\\python.exe",
       "runtimeArgs": ["-m", "http.server", "8766", "--directory", "prototype"],
       "port": 8766
+    },
+    {
+      "name": "website",
+      "runtimeExecutable": ".venv\\Scripts\\python.exe",
+      "runtimeArgs": ["-c", "import http.server as h\nclass H(h.SimpleHTTPRequestHandler):\n    def send_head(self):\n        p = self.path.split('?')[0]\n        if p in ('/', ''):\n            self.send_response(302); self.send_header('Location', '/website/'); self.end_headers(); return None\n        if not (p.startswith('/website/') or p.startswith('/prototype/')):\n            self.send_error(404); return None\n        return super().send_head()\nh.ThreadingHTTPServer(('127.0.0.1', 8767), H).serve_forever()"],
+      "port": 8767
     }
   ]
 }

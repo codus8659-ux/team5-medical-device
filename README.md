@@ -83,7 +83,17 @@ New-Item -ItemType Directory -Force pdata\geo\raw; curl.exe -L -o pdata\geo\raw\
 - H4: 초고령 농어촌형(81개) 표준화 계수(계수×SD) 차이 부트스트랩
 - 결과 요약: `outputs/hypothesis/report.md`, 세부 표는 같은 폴더의 CSV
 
-## 05 프로토타입 웹사이트 (`prototype/`)
+## 웹 화면은 두 가지
+
+| 폴더 | 무엇 | 상태 |
+|---|---|---|
+| `prototype/` | 이전 프로토타입: 연구 내용을 한 페이지에 모두 담은 연구용 화면 | 그대로 보존 |
+| `website/` | 새 웹사이트: 일반인용, 탭(우리 지역·부족한 지역·연구 결과·생활권·연구 방법)으로 나누고 지도를 눌러 보는 화면 | 만드는 중 |
+
+두 화면은 같은 데이터 파일(`prototype/data.js`, `prototype/catchment.js`)을 써서 숫자가 같습니다.
+`website/index.html`도 더블클릭하면 서버 없이 열립니다(단, `prototype/` 폴더가 옆에 있어야 함).
+
+## 05 이전 프로토타입 (`prototype/`)
 
 `prototype/index.html`을 더블클릭하면 서버 없이 열립니다(데이터는 같은 폴더의 `data.js`, `catchment.js`).
 GitHub에 올린 뒤에는 `https://htmlpreview.github.io/?` 뒤에 파일의 GitHub 주소를 붙이면 링크로 공유할 수 있습니다.
