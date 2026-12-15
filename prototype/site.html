@@ -70,6 +70,98 @@ main{max-width:1280px;margin:0 auto;padding:28px 28px 60px}
 .next b{font-size:15px}
 .next .r{text-align:right;margin-left:auto}
 
+/* ===== 우리 지역: 지도 + 지역 카드 ===== */
+.rgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(360px,1fr);gap:20px;align-items:start}
+.mapcard{position:relative;padding:16px 16px 12px}
+.maptools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.search{position:relative;flex:1;min-width:200px}
+.search input{width:100%;padding:9px 14px 9px 36px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238b909a' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E") 12px 50% no-repeat}
+.search input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.sugg{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.12);max-height:300px;overflow:auto;display:none;z-index:6}
+.sugg div{padding:8px 14px;cursor:pointer}
+.sugg div.on,.sugg div:hover{background:var(--bg)}
+.sugg small{color:var(--faint);margin-left:6px}
+.marks{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 2px}
+.mark{border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 11px 4px 8px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;gap:6px;align-items:center;color:var(--faint)}
+.mark i{width:11px;height:11px;border-radius:50%;border:2px solid currentColor;display:inline-block}
+.mark[aria-pressed=true]{color:var(--ink);border-color:#cfccc3;background:#fbfaf7}
+.mark[aria-pressed=true] i{background:currentColor}
+.mark.low[aria-pressed=true] i{color:var(--low)} .mark.high[aria-pressed=true] i{color:var(--high)} .mark.zero[aria-pressed=true] i{color:#3a3d44}
+#rmap{position:relative}
+#rmap svg{width:100%;height:auto;display:block;max-height:70vh;filter:drop-shadow(0 10px 14px rgba(30,40,40,.13))}
+#rmap path{stroke:#fff;stroke-width:.7;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .35s,opacity .35s}
+#rmap path:hover{stroke:var(--ink);stroke-width:1.6}
+#rmap path.sel{stroke:var(--ink);stroke-width:2.6;filter:drop-shadow(0 4px 5px rgba(0,0,0,.35))}
+#rmap.zoomed path:not(.sel){opacity:.5}
+#rmap .pins{pointer-events:none} #rmap .pins [data-id]{pointer-events:auto;cursor:pointer}
+#rmap.zoomed .pins{display:none}
+#rmap .pin{stroke:#fff;vector-effect:non-scaling-stroke;stroke-width:1.5}
+#rmap .pulse{fill:none;stroke:var(--low);stroke-width:2;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}
+#rmap text{font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;fill:var(--ink)}
+#rmap .inst circle{stroke:#fff;vector-effect:non-scaling-stroke;stroke-width:1.2;cursor:pointer}
+#rmap .inst circle.on{fill:var(--accent)} #rmap .inst circle.off{fill:#b9b6ad}
+#rmap .inst circle.hi{stroke:var(--ink);stroke-width:2.5}
+.zoomout{position:absolute;right:10px;top:10px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow);display:none}
+#rmap.zoomed .zoomout{display:block}
+.mlegend{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--faint);margin-top:6px}
+.scale{display:flex;align-items:center;gap:6px}
+.scale b{display:inline-block;width:120px;height:8px;border-radius:99px;background:linear-gradient(90deg,#c4472f,#e3b3a7,#d9d7d0,#a9c0da,#2f6fb0)}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;padding:7px 11px;border-radius:9px;font-size:13px;display:none;z-index:30;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+
+.rpanel{position:sticky;top:122px}
+.rpanel .card{padding:20px 22px}
+.empty h3{font-size:19px}
+.picks{display:grid;gap:8px;margin-top:12px}
+.pick{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;transition:transform .12s,border-color .12s}
+.pick:hover{transform:translateX(2px);border-color:var(--ink)}
+.pick small{color:var(--faint)}
+.rhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.rhead h3{font-size:26px;margin:0;letter-spacing:-.03em}
+.xbtn{border:0;background:var(--mid-bg);width:30px;height:30px;border-radius:50%;cursor:pointer;color:var(--sub);flex:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--mid-bg);color:var(--sub);font-weight:600}
+.verdict{border-radius:14px;padding:14px 16px 12px;margin-bottom:14px}
+.verdict.v-과소{background:var(--low-bg)} .verdict.v-과잉{background:var(--high-bg)} .verdict.v-적정범위{background:#f3f2ee}
+.verdict .vt{font-size:13px;font-weight:700}
+.v-과소 .vt{color:var(--low)} .v-과잉 .vt{color:var(--high)} .v-적정범위 .vt{color:var(--sub)}
+.verdict .vs{font-size:16px;line-height:1.5;margin:4px 0 10px}
+.nline{position:relative;height:46px;margin:6px 6px 0}
+.nline .trk{position:absolute;left:0;right:0;top:20px;height:6px;border-radius:99px;background:rgba(0,0,0,.07)}
+.nline .band{position:absolute;top:16px;height:14px;border-radius:99px;background:rgba(60,60,60,.16)}
+.nline .exp{position:absolute;top:12px;width:2px;height:22px;background:var(--ink);opacity:.55}
+.nline .act{position:absolute;top:14px;width:18px;height:18px;border-radius:50%;margin-left:-9px;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.nline .lbl{position:absolute;top:34px;font-size:11px;color:var(--sub);transform:translateX(-50%);white-space:nowrap}
+.nline .lbl.up{top:-4px;font-weight:700;color:var(--ink)}
+.eqt{width:100%;border-collapse:collapse;font-size:14px}
+.eqt th{font-size:12px;color:var(--faint);font-weight:600;text-align:right;padding:4px 6px}
+.eqt th:first-child,.eqt td:first-child{text-align:left}
+.eqt td{padding:9px 6px;border-top:1px solid var(--line);text-align:right}
+.eqt tr.row{cursor:pointer} .eqt tr.row:hover td{background:#faf9f6}
+.eqt tr.cur td{background:#f6f5f1;font-weight:700}
+.badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.b-과소{background:var(--low-bg);color:var(--low)} .b-과잉{background:var(--high-bg);color:var(--high)} .b-적정범위{background:var(--mid-bg);color:var(--sub)}
+.sec{margin-top:18px}
+.sec h4{font-size:14px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.tag{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-bg);padding:1px 7px;border-radius:99px}
+.catchline{border:1px dashed #cfccc3;border-radius:12px;padding:10px 12px;font-size:14px}
+.catchline button{border:0;background:none;color:var(--accent);font-weight:700;cursor:pointer;padding:0;margin-top:4px}
+.ilist{display:grid;gap:4px;max-height:230px;overflow:auto;margin:0 -4px;padding:0 4px}
+.irow{display:grid;grid-template-columns:1fr auto;gap:8px;padding:7px 9px;border-radius:9px;cursor:default;font-size:14px}
+.irow:hover,.irow.hi{background:#f3f2ee}
+.irow small{color:var(--faint);display:block;font-size:12px}
+.irow .cnt{font-size:12px;color:var(--sub);text-align:right;white-space:nowrap}
+.irow .cnt b{color:var(--ink)}
+details.more{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+details.more summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;display:flex;justify-content:space-between}
+details.more summary::after{content:'＋';color:var(--faint)} details.more[open] summary::after{content:'－'}
+.simrow{display:grid;grid-template-columns:7.5em 1fr 4.5em;gap:8px;align-items:center;font-size:13px;padding:4px 0;cursor:pointer}
+.simrow:hover{color:var(--accent)}
+.simrow .bt{height:8px;border-radius:99px;background:var(--mid-bg);position:relative}
+.simrow .bt i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+.simrow.me{font-weight:700;cursor:default}
+@media(max-width:980px){.rgrid{grid-template-columns:1fr}.rpanel{position:static}}
+
 footer{max-width:1280px;margin:0 auto;padding:0 28px 40px;color:var(--faint);font-size:12px}
 
 @media(max-width:720px){
@@ -95,9 +187,17 @@ footer{max-width:1280px;margin:0 auto;padding:0 28px 40px;color:var(--faint);fon
     <div class="hero"><div class="eyebrow" data-eq></div>
       <h2>우리 지역 장비는 충분한가요?</h2>
       <p>지도에서 지역을 누르거나 이름을 검색하면, 그 지역의 실제 장비 대수와 '비슷한 조건의 지역이 보통 가진 대수'를 비교해 보여 줍니다.</p></div>
-    <div class="todo"><b>2단계에서 채웁니다</b>
-      <ul><li>왼쪽: 전국 지도, 지역 검색</li><li>오른쪽: 선택한 지역 카드 — CT·MRI·유방촬영의 실제 대수·기대 대수·판정을 한 표로</li>
-        <li>지역 카드 안: 장비 보유 기관, '자세히 보기'(비슷한 지역 비교), 맨 아래 보완 분석 한 줄</li></ul></div>
+    <div class="rgrid">
+      <div class="card mapcard">
+        <div class="maptools">
+          <div class="search"><input id="q" type="search" placeholder="시군구 검색 (예: 영양, 강남구, 해남군)" autocomplete="off" aria-label="시군구 검색"><div class="sugg" id="sugg"></div></div>
+        </div>
+        <div class="marks" id="marks"></div>
+        <div id="rmap"><button class="zoomout" id="zoomout">⤢ 전국 보기</button></div>
+        <div class="mlegend"><span class="scale">기대보다 적음 <b></b> 많음</span><span id="mhint">지역을 누르면 확대되고 오른쪽에 내용이 나옵니다</span></div>
+      </div>
+      <div class="rpanel"><div class="card" id="rcard"></div></div>
+    </div>
   </section>
 
   <section class="page" id="p-under">
@@ -136,6 +236,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 28px 40px;color:var(--faint);fon
 </main>
 
 <footer id="foot"></footer>
+<div class="tip" id="tip"></div>
 
 <script src="data.js"></script>
 <script src="catchment.js"></script>
@@ -156,7 +257,32 @@ const PAGES = [
 ];
 const EQK = ['ct', 'mri', 'mammo'];
 const EQ = D.equip;
-const state = {page: 'region', eq: 'ct'};
+const state = {page: 'region', eq: 'ct', id: null, marks: {low: true, high: false, zero: false}};
+const R = Object.fromEntries(D.regions.map(r => [r.id, r]));
+const VLABEL = {'과소': '기대보다 적음', '과잉': '기대보다 많음', '적정범위': '기대 수준'};
+
+// 색: 실제÷기대 (index.html 과 같은 규칙)
+function mix(a, b, t) {
+  const pa = a.match(/\w\w/g).map(h => parseInt(h, 16)), pb = b.match(/\w\w/g).map(h => parseInt(h, 16));
+  return '#' + pa.map((x, i) => Math.round(x + (pb[i] - x) * t).toString(16).padStart(2, '0')).join('');
+}
+function color(e) {
+  const l = Math.log(e.ratio), t = Math.min(Math.abs(l) / Math.log(2.5), 1), base = 'd9d7d0';
+  if (e.verdict === '과소' || (l < 0 && t > .05)) return mix(base, 'c4472f', e.verdict === '과소' ? .45 + .55 * t : t * .5);
+  if (e.verdict === '과잉' || (l > 0 && t > .05)) return mix(base, '2f6fb0', e.verdict === '과잉' ? .45 + .55 * t : t * .5);
+  return '#' + base;
+}
+// 비슷한 조건이면 '보통' 갖는 범위: 기대 분포(음이항, 02 모형과 같은 α)의 5%~95% 지점
+function nbRange(mu, a) {
+  const r = 1 / a, q = a * mu / (1 + a * mu);
+  let pmf = Math.exp(-r * Math.log1p(a * mu)), s = pmf, y = 0, lo = null;
+  while (y < 5000) {
+    if (lo == null && s >= 0.05) lo = y;
+    if (s >= 0.95) return [lo, y];
+    pmf *= (y + r) / (y + 1) * q; y++; s += pmf;
+  }
+  return [lo ?? 0, y];
+}
 
 // ---------------------------------------------------------------- 장비 선택
 function renderSeg() {
@@ -171,16 +297,25 @@ function renderTabs() {
     <span class="n">${i + 1}</span>${esc(p.label)}${p.tag ? ` <span class="tag">${esc(p.tag)}</span>` : ''}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.p));
 }
-function go(page) {
-  const h = '#/' + page;
-  if (location.hash !== h) location.hash = h; else route();
+// 주소: #/화면  또는  #/region/지역코드  (뒤로 가기·링크 공유 가능)
+// htmlpreview 등으로 감싸 열면 주소 변경이 막힐 수 있어, 실패해도 화면은 바뀌게 함
+function parseHash() {
+  const m = location.hash.match(/^#\/([a-z]+)(?:\/(\d+))?/) || [];
+  return {page: PAGES.some(p => p.id === m[1]) ? m[1] : 'region', id: m[2] && R[m[2]] ? m[2] : null};
 }
-function route() {
-  const id = (location.hash.match(/^#\/([a-z]+)/) || [])[1];
-  state.page = PAGES.some(p => p.id === id) ? id : 'region';
+function nav(page, id, push = true) {
+  const pageChanged = page !== state.page;
+  state.page = page;
+  if (id !== undefined) state.id = id;
+  const h = '#/' + page + (page === 'region' && state.id ? '/' + state.id : '');
+  if (push && location.hash !== h) { try { history.pushState(null, '', h); } catch (e) {} }
+  show(pageChanged);
+}
+const go = page => nav(page);
+function show(pageChanged) {
   document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + state.page));
   renderTabs(); renderNext(); renderPage();
-  window.scrollTo({top: 0});
+  if (pageChanged) window.scrollTo({top: 0});
 }
 function renderNext() {
   const i = PAGES.findIndex(p => p.id === state.page), prev = PAGES[i - 1], next = PAGES[i + 1];
@@ -188,15 +323,207 @@ function renderNext() {
     (next ? `<button class="r" data-p="${next.id}"><small>다음 →</small><b>${esc(next.label)}</b></button>` : '');
   $('#next').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.p));
 }
-// 화면별 그리기 (2~7단계에서 채움)
-function renderPage() {}
+// 화면별 그리기 (3~7단계에서 나머지 화면 채움)
+function renderPage() {
+  if (state.page === 'region') renderRegion();
+}
+
+// ================================================================ 1. 우리 지역
+let CEN = null, zoomedId = undefined, vbAnim = null, targetVB = null;
+const svgR = () => $('#rmap svg');
+function buildRegionMap() {
+  const m = D.map;
+  $('#rmap').insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="시군구 지도">
+    <g class="areas">${Object.entries(m.paths).map(([id, d]) => `<path data-id="${id}" d="${d}"/>`).join('')}</g>
+    <g class="inst"></g><g class="pins"></g></svg>`);
+  const tip = $('#tip');
+  svgR().querySelectorAll('path').forEach(p => {
+    p.onclick = () => nav('region', p.dataset.id);
+    p.onmousemove = ev => {
+      const r = R[p.dataset.id], e = r.eq[state.eq];
+      tip.innerHTML = `<b>${esc(r.full)}</b><br>${EQ[state.eq]} 실제 ${e.n}대 · 기대 ${fmt(e.exp, 1)}대 · ${VLABEL[e.verdict]}`;
+      tip.style.display = 'block'; tip.style.left = ev.clientX + 14 + 'px'; tip.style.top = ev.clientY + 14 + 'px';
+    };
+    p.onmouseleave = () => tip.style.display = 'none';
+  });
+  $('#zoomout').onclick = () => nav('region', null);
+}
+function centers() {   // 지역 중심점 (화면에 보일 때 한 번만 계산)
+  if (CEN) return CEN;
+  const c = {};
+  svgR().querySelectorAll('.areas path').forEach(p => { const b = p.getBBox(); c[p.dataset.id] = {x: b.x + b.width / 2, y: b.y + b.height / 2, b}; });
+  if (Object.values(c).some(v => v.b.width > 0)) CEN = c;
+  return c;
+}
+function paintMap() {
+  const k = state.eq, svg = svgR();
+  svg.querySelectorAll('.areas path').forEach(p => {
+    p.style.fill = color(R[p.dataset.id].eq[k]);
+    p.classList.toggle('sel', p.dataset.id === state.id);
+  });
+  const sel = svg.querySelector('.areas path.sel'); if (sel) sel.parentNode.appendChild(sel);   // 선택 지역을 맨 위로
+  // 중요 지역 표시
+  const c = centers(), M = state.marks, out = [];
+  // 라벨이 겹치면 위·아래로 비켜 놓음
+  const placed = [];
+  const lab = (r, p, col) => {
+    let y = p.y + 8;
+    while (placed.some(q => Math.abs(q.x - p.x) < 120 && Math.abs(q.y - y) < 26)) y += 26;
+    placed.push({x: p.x, y});
+    return `<text data-id="${r.id}" x="${p.x + 16}" y="${y}" font-size="24" style="fill:${col}">${esc(r.name)}</text>`;
+  };
+  if (M.zero) D.regions.filter(r => r.eq[k].n === 0).forEach(r => { const p = c[r.id]; if (p) out.push(`<circle class="pin" data-id="${r.id}" cx="${p.x}" cy="${p.y}" r="6" fill="#3a3d44"/>`); });
+  if (M.high) D.regions.filter(r => r.eq[k].verdict === '과잉').forEach(r => { const p = c[r.id]; if (p) out.push(`<circle class="pin" data-id="${r.id}" cx="${p.x}" cy="${p.y}" r="9" fill="var(--high)"/>${lab(r, p, 'var(--high)')}`); });
+  if (M.low) D.regions.filter(r => r.eq[k].verdict === '과소').forEach(r => { const p = c[r.id]; if (p) out.push(`<circle class="pulse" cx="${p.x}" cy="${p.y}" r="10"/><circle class="pin" data-id="${r.id}" cx="${p.x}" cy="${p.y}" r="10" fill="var(--low)"/>${lab(r, p, 'var(--low)')}`); });
+  svg.querySelector('.pins').innerHTML = out.join('');
+  svg.querySelectorAll('.pins [data-id]').forEach(el => el.onclick = () => nav('region', el.dataset.id));
+}
+function renderMarks() {
+  const k = state.eq, n = f => D.regions.filter(f).length;
+  const items = [['low', `기대보다 적은 곳 ${n(r => r.eq[k].verdict === '과소')}`], ['high', `기대보다 많은 곳 ${n(r => r.eq[k].verdict === '과잉')}`], ['zero', `${EQ[k]} 0대 ${n(r => r.eq[k].n === 0)}`]];
+  $('#marks').innerHTML = '<span class="small muted" style="align-self:center;margin-right:2px">지도에 표시</span>' +
+    items.map(([key, t]) => `<button class="mark ${key}" data-m="${key}" aria-pressed="${state.marks[key]}"><i></i>${t}</button>`).join('');
+  $('#marks').querySelectorAll('button').forEach(b => b.onclick = () => { state.marks[b.dataset.m] = !state.marks[b.dataset.m]; renderMarks(); paintMap(); });
+}
+// 지도 확대·축소 (viewBox 애니메이션)
+function setVB(v) { svgR().setAttribute('viewBox', v.map(x => x.toFixed(2)).join(' ')); }
+function zoomTo(id) {
+  zoomedId = id;
+  const m = D.map, from = svgR().getAttribute('viewBox').split(' ').map(Number);
+  let to = [0, 0, m.w, m.h];
+  const c = id && centers()[id];
+  if (c && c.b.width) {
+    const asp = m.w / m.h, w = Math.max(c.b.width * 2.2, c.b.height * 2.2 * asp, 45), h = w / asp;
+    to = [c.x - w / 2, c.y - h / 2, w, h];
+  }
+  $('#rmap').classList.toggle('zoomed', !!id);
+  cancelAnimationFrame(vbAnim);
+  const t0 = performance.now(), dur = 550, ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const step = now => { const t = Math.min((now - t0) / dur, 1), e = ease(t); setVB(from.map((f, i) => f + (to[i] - f) * e)); if (t < 1) vbAnim = requestAnimationFrame(step); };
+  vbAnim = requestAnimationFrame(step);
+  targetVB = to; drawInst(to);
+}
+// 확대했을 때 그 지역의 장비 보유 기관 위치 (점)
+function drawInst(vb) {
+  const g = svgR().querySelector('.inst');
+  const list = state.id ? (D.institutions[state.id] || []) : [];
+  const ki = EQK.indexOf(state.eq), rad = (vb ? vb[2] : D.map.w) / 85;
+  g.innerHTML = list.map((x, i) => x[11] == null ? '' : `<circle class="${x[2 + ki] > 0 ? 'on' : 'off'}" data-i="${i}" cx="${x[11]}" cy="${x[12]}" r="${rad}"><title>${esc(x[0])}</title></circle>`).join('');
+  g.querySelectorAll('circle').forEach(c => {
+    c.onmouseenter = () => hiInst(c.dataset.i, true); c.onmouseleave = () => hiInst(c.dataset.i, false);
+  });
+}
+function hiInst(i, on) {
+  const c = svgR().querySelector(`.inst circle[data-i="${i}"]`), row = document.querySelector(`.irow[data-i="${i}"]`);
+  if (c) c.classList.toggle('hi', on);
+  if (row) { row.classList.toggle('hi', on); if (on) row.scrollIntoView({block: 'nearest'}); }
+}
+
+function renderRegion() {
+  if (!svgR()) { buildRegionMap(); initSearch(); }
+  renderMarks(); paintMap(); renderCard();
+  if (zoomedId === state.id) drawInst(targetVB);   // 같은 지역에서 장비만 바꾼 경우: 점 색만 다시
+  else zoomTo(state.id);
+  $('#mhint').textContent = state.id ? '초록 점: 이 지역의 ' + EQ[state.eq] + ' 보유 기관 · 회색 점: 다른 장비만 보유' : '지역을 누르면 확대되고 오른쪽에 내용이 나옵니다';
+}
+
+function renderCard() {
+  const k = state.eq, box = $('#rcard');
+  if (!state.id) {
+    const low = D.regions.filter(r => r.eq[k].verdict === '과소').sort((a, b) => a.eq[k].ratio - b.eq[k].ratio);
+    const ex = D.regions.find(r => r.full === '경북 영양군');
+    box.innerHTML = `<div class="empty"><h3>지도에서 지역을 눌러 보세요</h3>
+      <p class="muted" style="margin:0">색이 빨갈수록 비슷한 조건의 지역보다 ${EQ[k]}가 적고, 파랄수록 많습니다. 깜빡이는 빨간 점은 <b>통계적으로 확실히 적은 곳</b>입니다.</p>
+      <div class="sec"><h4>${EQ[k]}가 기대보다 확실히 적은 곳 (${low.length}곳)</h4><div class="picks">
+        ${low.map(r => `<button class="pick" data-id="${r.id}"><span><b>${esc(r.full)}</b><br><small>${esc(r.type)}</small></span><span class="num"><b style="color:var(--low)">${r.eq[k].n}대</b> <small>/ 기대 ${fmt(r.eq[k].exp, 1)}대</small></span></button>`).join('') || '<p class="muted">없음</p>'}</div></div>
+      ${ex ? `<div class="sec"><h4>이런 곳도 있어요</h4><div class="picks"><button class="pick" data-id="${ex.id}"><span><b>${esc(ex.full)}</b><br><small>세 장비가 모두 0대인데 판정은 '기대 수준'인 이유</small></span><span>→</span></button></div></div>` : ''}
+    </div>`;
+    box.querySelectorAll('.pick').forEach(b => b.onclick = () => nav('region', b.dataset.id));
+    return;
+  }
+  const r = R[state.id], e = r.eq[k], [lo, hi] = nbRange(e.exp, D.alpha[k]);
+  // 한 줄 설명
+  let s;
+  if (e.verdict === '과소') s = `비슷한 조건의 지역은 보통 <b>${lo}~${hi}대</b>를 갖고 있는데, 이 지역은 <b>${e.n}대</b>로 확실히 적습니다.`;
+  else if (e.verdict === '과잉') s = `비슷한 조건의 지역은 보통 <b>${lo}~${hi}대</b>인데, 이 지역은 <b>${e.n}대</b>로 확실히 많습니다. 주변 지역 환자까지 받는 거점일 수 있습니다.`;
+  else if (e.n === 0) s = `비슷한 조건이면 보통 <b>${lo}~${hi}대</b>라, 한 대도 없어도 통계적으로 이상한 수준은 아닙니다.`;
+  else s = `비슷한 조건의 지역(보통 <b>${lo}~${hi}대</b>)과 비슷한 수준입니다.`;
+  if (e.n === 0 && e.near) s += ` 가장 가까운 보유 지역은 ${esc(R[e.near.id].full)}(약 ${e.near.km}km)입니다.`;
+  // 수직선: 보통 범위(회색 띠), 기대(세로선), 실제(점)
+  const max = Math.max(e.n, hi, e.exp) * 1.15 + 1, P = v => (v / max * 100).toFixed(1) + '%';
+  const dotCol = e.verdict === '과소' ? 'var(--low)' : e.verdict === '과잉' ? 'var(--high)' : '#6b707a';
+  const nline = `<div class="nline">
+    <div class="trk"></div><div class="band" style="left:${P(lo)};width:calc(${P(hi)} - ${P(lo)})"></div>
+    <div class="exp" style="left:${P(e.exp)}"></div><div class="act" style="left:${P(e.n)};background:${dotCol}"></div>
+    <div class="lbl up" style="left:${P(e.n)}">실제 ${e.n}대</div>
+    <div class="lbl" style="left:${P((lo + hi) / 2)}">보통 범위 ${lo}~${hi}대 · 기대 ${fmt(e.exp, 1)}대</div></div>`;
+  // 세 장비 표
+  const rows = EQK.map(x => { const y = r.eq[x], [a, b] = nbRange(y.exp, D.alpha[x]);
+    return `<tr class="row ${x === k ? 'cur' : ''}" data-k="${x}"><td>${esc(EQ[x])}</td><td class="num">${y.n}대</td><td class="num">${fmt(y.exp, 1)}대</td><td class="num muted">${a}~${b}대</td><td><span class="badge b-${y.verdict}">${VLABEL[y.verdict]}</span></td></tr>`; }).join('');
+  // 보완 분석 한 줄 (생활권)
+  const c = C && (C[k].find(x => x.name === r.full));
+  const catchLine = c ? `<div class="sec"><h4>옆 지역까지 보면 <span class="tag">보완 분석</span></h4><div class="catchline">
+      30km 안에서 이용할 수 있는 ${EQ[k]} <b>${fmt(c.c30, 1)}대</b> (주민 수 기준 기대 ${fmt(c.exp, 1)}대) · 주민 진료의 <b>${fmt(c.out, 0)}%</b>를 다른 시군구에서 받음
+      ${c.concern ? '<br><span class="badge b-과소" style="display:inline-block;margin-top:6px">생활권 사각지대</span> 통계 판정으로는 안 보이지만, 생활권으로 보면 접근성이 취약한 곳입니다.' : ''}
+      <br><button data-go="catch">생활권 화면에서 자세히 →</button></div></div>` : '';
+  // 장비 보유 기관
+  const ki = EQK.indexOf(k), inst = (D.institutions[r.id] || []).map((x, i) => [x, i]).sort((a, b) => (b[0][2 + ki] - a[0][2 + ki]) || ((b[0][2] + b[0][3] + b[0][4]) - (a[0][2] + a[0][3] + a[0][4])));
+  const nOn = inst.filter(([x]) => x[2 + ki] > 0).length;
+  const instHtml = inst.length ? `<div class="ilist">${inst.map(([x, i]) => `<div class="irow" data-i="${i}"><span>${esc(x[0])}<small>${esc(x[1])}</small></span>
+      <span class="cnt">${EQK.map((q, j) => x[2 + j] ? (j === ki ? `<b>${EQ[q]} ${x[2 + j]}</b>` : `${EQ[q]} ${x[2 + j]}`) : '').filter(Boolean).join(' · ')}</span></div>`).join('')}</div>`
+    : `<p class="muted small" style="margin:0">이 지역에는 CT·MRI·유방촬영을 보유한 의료기관이 없습니다.</p>`;
+  // 비슷한 지역
+  const sim = [r.id, ...r.similar].map(id => R[id]);
+  const simHtml = sim.map(x => { const y = x.eq[k], w = Math.min(y.ratio / 2, 1) * 100, col = y.verdict === '과소' ? 'var(--low)' : y.verdict === '과잉' ? 'var(--high)' : y.ratio < 1 ? '#d9a99c' : '#a9c0da';
+    return `<div class="simrow ${x.id === r.id ? 'me' : ''}" data-id="${x.id}"><span>${esc(x.name)}</span><span class="bt"><i style="width:${w}%;background:${col}"></i></span><span class="num muted" style="text-align:right">${y.n}/${fmt(y.exp, 1)}대</span></div>`; }).join('');
+
+  box.innerHTML = `
+    <div class="rhead"><h3>${esc(r.full)}</h3><button class="xbtn" id="xbtn" title="전국 보기">✕</button></div>
+    <div class="chips"><span class="chip">${esc(r.type)}</span><span class="chip">인구 ${fmt(r.pop / 1e4, 1)}만명</span><span class="chip">고령인구 ${fmt(r.aged, 1)}%</span><span class="chip">종합병원급 ${r.hosp}곳</span></div>
+    <div class="verdict v-${e.verdict}"><div class="vt">${EQ[k]} · ${VLABEL[e.verdict]}</div><div class="vs">${s}</div>${nline}</div>
+    <table class="eqt"><thead><tr><th>장비</th><th>실제</th><th>기대</th><th>보통 범위</th><th>판정</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="small muted" style="margin:6px 0 0">기대 = 인구·고령화·재정·의료기관 여건이 비슷한 지역이 보통 가진 대수. 줄을 누르면 그 장비로 바뀝니다.</p>
+    <div class="sec"><h4>장비 보유 의료기관 <span class="muted small" style="font-weight:500">${EQ[k]} 보유 ${nOn}곳 / 전체 ${inst.length}곳</span></h4>${instHtml}</div>
+    ${catchLine}
+    <details class="more"><summary>조건이 비슷한 지역과 비교</summary>
+      <p class="small muted" style="margin:6px 0 8px">같은 지역유형 중 인구·고령화·병상·재정·종합병원 수가 가장 비슷한 5곳. 막대 = 실제÷기대 (가운데가 기대 수준). 누르면 그 지역으로 이동합니다.</p>${simHtml}</details>`;
+  $('#xbtn').onclick = () => nav('region', null);
+  box.querySelectorAll('tr.row').forEach(t => t.onclick = () => { state.eq = t.dataset.k; renderSeg(); renderPage(); });
+  box.querySelectorAll('.irow').forEach(t => { t.onmouseenter = () => hiInst(t.dataset.i, true); t.onmouseleave = () => hiInst(t.dataset.i, false); });
+  box.querySelectorAll('.simrow:not(.me)').forEach(t => t.onclick = () => nav('region', t.dataset.id));
+  box.querySelectorAll('[data-go]').forEach(b => b.onclick = () => nav(b.dataset.go));
+  if (window.innerWidth < 980) box.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+function initSearch() {
+  const q = $('#q'), box = $('#sugg');
+  let hits = [], on = 0;
+  const pick = id => { nav('region', id); q.value = ''; box.style.display = 'none'; };
+  q.oninput = () => {
+    const t = q.value.trim().replace(/\s/g, '');
+    if (!t) { box.style.display = 'none'; return; }
+    hits = D.regions.filter(r => (r.sido + r.name).includes(t) || r.name.includes(t)).slice(0, 12); on = 0;
+    box.innerHTML = hits.map((r, i) => `<div data-id="${r.id}" class="${i === 0 ? 'on' : ''}">${esc(r.name)}<small>${esc(r.sido)} · ${esc(r.type)}</small></div>`).join('') || '<div class="muted">검색 결과 없음</div>';
+    box.style.display = 'block';
+    box.querySelectorAll('[data-id]').forEach(d => d.onmousedown = () => pick(d.dataset.id));
+  };
+  q.onkeydown = e => {
+    const items = box.querySelectorAll('[data-id]');
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && items.length) {
+      e.preventDefault(); items[on].classList.remove('on'); on = (on + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length; items[on].classList.add('on');
+    } else if (e.key === 'Enter' && hits[on]) pick(hits[on].id);
+    else if (e.key === 'Escape') box.style.display = 'none';
+  };
+  q.onblur = () => setTimeout(() => box.style.display = 'none', 120);
+}
 
 // ---------------------------------------------------------------- 시작
-$('#home').onclick = () => go('region');
-window.addEventListener('hashchange', route);
+$('#home').onclick = () => nav('region', null);
+window.addEventListener('popstate', () => { const h = parseHash(); nav(h.page, h.id, false); });
 $('#foot').innerHTML = `자료: 건강보험심사평가원 의료장비 상세 현황(2025.12), KOSIS 요양기관·인구·의료인력 통계, 지방재정 재정자립도. 세종·제주 제외, 일반구는 소속 시로 합산 · 분석 대상 ${fmt(D.regions.length)}개 시군구
   · <a href="index.html" style="color:inherit">연구용 한 페이지 버전</a>`;
-renderSeg(); route();
+renderSeg();
+{ const h = parseHash(); state.page = h.page; state.id = h.id; show(true); }
 </script>
 </body>
 </html>
