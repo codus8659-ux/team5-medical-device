@@ -52,8 +52,8 @@ main{max-width:1400px;margin:0 auto;padding:20px 32px 40px;display:grid;grid-tem
 .kv div{background:var(--bg);border-radius:10px;padding:10px 12px}
 .kv b{display:block;font-size:18px}
 .kv span{font-size:12px;color:var(--sub)}
-.eqs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.eq{border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;background:#fff}
+.eqs{display:grid;grid-template-columns:1fr;gap:12px}
+.eq{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
 .eq.cur{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .eq .top{display:flex;justify-content:space-between;align-items:center}
 .eq .name{font-weight:700}
@@ -158,12 +158,6 @@ footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;color:var(--sub);font-
 @media(max-width:980px){.why{grid-template-columns:1fr}}
 @media(max-width:980px){.nat-grid{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}main{grid-template-columns:1fr}.left{position:static}.kv{grid-template-columns:repeat(3,1fr)}.hyps{grid-template-columns:1fr}}
 /* 첫 화면 핵심 결과 3줄 */
-.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
-.keys>div{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55}
-.keys b.k{display:block;font-size:15px;margin-bottom:4px}
-.keys .n{font-size:12px;color:var(--sub)}
-.keys a{color:inherit;font-size:12px;font-weight:600}
-@media(max-width:980px){.keys{grid-template-columns:1fr}}
 @media(max-width:620px){header,.bar,main,.research,.wide,footer{padding-left:16px;padding-right:16px}.eqs{grid-template-columns:1fr}.kv{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
@@ -171,7 +165,6 @@ footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;color:var(--sub);font-
 <header>
   <h1>우리 지역 영상진단장비, 충분한가?</h1>
   <p>전국 226개 시군구의 CT·MRI·유방촬영장치 보유 현황을 인구 구조와 의료 인프라를 고려한 <b>기대 대수</b>와 비교합니다.</p>
-  <div class="keys" id="keys"></div>
 </header>
 
 <div class="bar">
@@ -233,31 +226,10 @@ footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;color:var(--sub);font-
   </div>
 </section>
 
-<section class="research">
-  <div class="card">
-    <h2>연구 결과 요약 (가설 검정)</h2>
-    <p class="muted" style="margin-top:-6px">226개 시군구 · CT·MRI·유방촬영. 자세한 표는 <code>outputs/hypothesis/report.md</code></p>
-    <div class="hyps" id="hyps"></div>
-    <div class="hyps" style="margin-top:16px">
-      <div><h3>변수의 조작적 정의</h3><ul class="muted" id="defs" style="padding-left:18px;margin:0"></ul></div>
-      <div><h3>연구의 한계</h3><ul class="muted" id="limits" style="padding-left:18px;margin:0"></ul></div>
-    </div>
-  </div>
-</section>
-
 <section class="research" id="catch">
   <div class="card">
     <h2 id="cTitle">보완 분석: 생활권(30km)으로 다시 본 과소 지역</h2>
-    <p class="muted" style="margin-top:-6px">가설 검정이 아니라, 위 판정의 한계를 확인하는 <b>민감도 분석</b>입니다. 위쪽 장비 선택을 따라 바뀝니다. 자세한 내용은 <code>docs/한계와_보완.md</code></p>
-    <div class="why">
-      <div><b>① 행정구역 경계의 한계</b>지금까지의 판정은 시군구 경계 안 장비만 셉니다. 옆 시군구 병원을 쉽게 이용할 수 있으면 실제 부족은 작을 수 있습니다.</div>
-      <div><b>② 인프라 모형(M2)의 한계</b>M2는 병원이 없는 지역을 "병원이 없으니 장비도 적은 게 당연"하다고 보고 기대 수준으로 판정합니다. H2에서 인프라를 반영하면 격차가 줄어 보인 이유이기도 합니다.</div>
-      <div><b>③ 작은 군의 검정력 한계</b>기대 대수가 1~2대인 군은 0대여도 우연의 범위라 '유의하게 적음'이 나오지 않습니다. 기대 수준이 곧 문제없음은 아닙니다.</div>
-    </div>
-    <div class="explain" style="margin:0 0 16px"><b>방법</b> — 행정동 인구를 출발점으로, 30km 안 의료기관의 장비를 그 반경 안 인구와 비례해 나눠 갖는다고 보고(2SFCA) 시군구별 '생활권 장비'를 계산했습니다. 다리가 없는 섬 주민은 같은 섬 안 기관만 이용합니다.
-      기준 기대 대수는 <b>수요 모형(M1)</b>입니다(②의 이유로 M2를 쓰면 병원 없는 지역이 묻힘). 따라서 아래 '행정구역 판정'은 위쪽 지도의 판정(M2)과 다를 수 있습니다.
-      생활권 정의를 세 가지(30km 균등 · 거리감쇠 · 상급종합병원만 100km)로 바꿔 결과가 유지되는지도 확인했습니다.
-      <br><span class="muted">※ 생활권 계산에는 세종·제주를 포함한 전국 장비(CT 2,487 · MRI 2,094 · 유방촬영 4,081대)를 씁니다. 세종 장비는 인접한 대전·충청 주민도 이용하기 때문입니다. 위쪽 '전국 현황'의 대수(CT 2,454 · MRI 2,074 · 유방촬영 4,015대)는 분석 대상 226개 시군구의 합계라 세종·제주만큼(CT 33 · MRI 20 · 유방촬영 66대) 적습니다. 두 대수 모두 2025년 12월 심평원 장비 자료 기준이며, 세종·제주를 빼면 정확히 일치합니다. (좌표가 없는 기관의 장비 CT 7 · MRI 5 · 유방촬영 6대는 생활권 계산에서 제외)</span></div>
+    <p class="muted" style="margin-top:-6px">위 판정의 한계를 확인하는 <b>민감도 분석</b>입니다. 위쪽 장비 선택을 따라 바뀝니다. 자세한 내용은 <code>docs/한계와_보완.md</code></p>
     <div class="tiles" id="cTiles"></div>
     <div class="nat-grid" style="margin-top:12px">
       <div><h3>행정구역 → 생활권, 판정 변화</h3><div id="cMapWrap"></div>
@@ -270,24 +242,10 @@ footer{max-width:1400px;margin:0 auto;padding:0 32px 40px;color:var(--sub);font-
     <h3 id="cConTitle" style="margin-top:22px">관심 지역</h3>
     <p class="muted" id="cConNote" style="margin-top:0"></p>
     <div class="scroll" style="max-height:none"><table id="cConcern"></table></div>
-    <div class="explain" id="cCommon"></div>
-    <div class="hyps" style="margin-top:16px">
-      <div><h3>해석</h3><ul class="muted" id="cRead" style="padding-left:18px;margin:0"></ul></div>
-      <div><h3>이 분석의 한계</h3><ul class="muted" style="padding-left:18px;margin:0">
-        <li>직선거리 기준입니다. 섬은 보정했지만 산간 지역은 실제 도로 이동보다 접근성이 후하게 계산되어, 실제로는 더 취약할 수 있습니다.</li>
-        <li>30km 생활권은 상급종합병원으로 가는 장거리 이동을 반영하지 못합니다. 상급종합병원만 100km로 바꿔도 주요 분류(거점 역할·인접 보완)는 유지되었습니다.</li>
-        <li>관외 유출률은 장비별 이용이 아니라 전체 진료비(입원+외래) 기준입니다. 일반구를 합친 12개 시는 같은 시 안 이동도 관외로 잡혀 과대 추정되므로 순유입배수를 함께 봅니다.</li>
-        <li>관심 지역은 226개 시군구의 사분위수로 정한 상대 기준입니다. 통계 검정이나 절대적인 부족 기준(인구 몇 명당 1대)이 아닙니다.</li>
-      </ul></div>
-    </div>
   </div>
 </section>
 
 <footer>
-  <p><b>기대 대수</b>는 음이항 회귀 모형으로 계산했고, 목적에 따라 두 가지를 씁니다.
-  <b>인프라 모형(M2)</b> = 인구 규모·고령인구 비율·재정자립도·지역 특성(수요) + 종합병원급 기관·병원·의원 밀도·병상(인프라). 지도, 과소 목록, 점검 목록, 지역 상세의 판정은 모두 M2 기준이며, <b>"병원·병상 규모에 비해 장비를 덜 갖췄는가"</b>를 봅니다(인구 구조와 의료기관 여건이 모두 비슷한 지역과 비교).
-  <b>수요 모형(M1)</b> = M2에서 의료기관 변수를 뺀 것. 지역 상세의 '인구 구조만 보면 ○대'와 맨 아래 <b>보완 분석(생활권 재판정)</b>은 M1 기준이며, <b>"주민 규모와 고령화에 비해 이용할 수 있는 장비가 부족한가"</b>를 봅니다(의료기관 여건은 빼고 인구 구조·지역 특성만 비슷한 지역과 비교). M2를 쓰면 병원이 없는 지역은 기대 대수부터 낮아져 부족이 드러나지 않기 때문입니다.
-  <b>과소/과잉</b>은 그 기대 분포에서 실제 대수가 나올 확률이 5% 미만인 경우입니다. 이는 '이 정도 조건이면 보통 이만큼 있다'는 비교이며, 적정 수급 기준을 뜻하지 않습니다.</p>
   <p>자료: 건강보험심사평가원 의료장비 상세 현황(2025.12), KOSIS 요양기관·장비·인구·의료인력 통계, 지방재정 재정자립도. 세종·제주 제외. 일반구는 소속 시로 합산.</p>
 </footer>
 
@@ -304,6 +262,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = (v, d = 0) => v == null ? '–' : Number(v).toLocaleString('ko-KR', {minimumFractionDigits: d, maximumFractionDigits: d});
 const pct = v => v == null ? '–' : (v >= 1 ? '+' : '−') + fmt(Math.abs(v - 1) * 100, 0) + '%';
+// 받침에 따라 조사 고르기 (CT가 / 유방촬영이)
+function jo(w, p) { const ch = w.charCodeAt(w.length - 1), has = ch >= 0xAC00 && ch <= 0xD7A3 && (ch - 0xAC00) % 28 > 0; return w + ({'가': has ? '이' : '가', '는': has ? '은' : '는', '를': has ? '을' : '를'})[p]; }
 const VLABEL = {'과소': '기대보다 적음', '과잉': '기대보다 많음', '적정범위': '기대 수준'};
 
 let state = {eq: 'ct', id: null, mapMode: 'ratio', cmp: null, add: 1};
@@ -367,8 +327,8 @@ function renderNational() {
     if (rs[0]) select(rs[0].id);
   });
   const T = S.typeStats;
-  $('#typeTable').innerHTML = `<thead><tr><th>지역유형</th><th class="n">인구</th>${EQK.map(x => `<th class="n">${EQ[x]}<br>10만명당</th>`).join('')}<th class="n">${EQ[k]}<br>0대</th><th class="n">${EQ[k]}<br>유의 부족</th></tr></thead><tbody>` +
-    Object.entries(T).map(([t, v]) => `<tr><td>${esc(t)}</td><td class="n">${fmt(v.pop / 1e4)}만</td>${EQK.map(x => `<td class="n" style="${x === k ? 'font-weight:700' : ''}">${fmt(v[x].per100k, 1)}</td>`).join('')}
+  $('#typeTable').innerHTML = `<thead><tr><th>지역유형</th><th class="n">인구</th><th class="n">${EQ[k]}<br>대수</th><th class="n">${EQ[k]}<br>10만명당</th><th class="n">${EQ[k]}<br>0대</th><th class="n">${EQ[k]}<br>유의 부족</th></tr></thead><tbody>` +
+    Object.entries(T).map(([t, v]) => `<tr><td>${esc(t)}</td><td class="n">${fmt(v.pop / 1e4)}만</td><td class="n">${fmt(v[k].n)}대</td><td class="n" style="font-weight:700">${fmt(v[k].per100k, 1)}</td>
       <td class="n">${v[k].zero}곳</td><td class="n">${v[k].low}곳</td></tr>`).join('') + '</tbody>';
 }
 
@@ -382,19 +342,20 @@ function renderList() {
   const pass = r => (!fs || r.sido === fs) && (!ft || r.type === ft);
   let head, rows, note, total;
   if (listTab === 'prio') {
-    const sc = r => EQK.filter(x => r.eq[x].verdict === '과소').length;
-    const z = r => EQK.filter(x => r.eq[x].n === 0).length;
-    const lr = r => EQK.reduce((s, x) => s + Math.log(Math.max(r.eq[x].ratio, 0.05)), 0) / 3;
+    // 선택한 장비 하나로만 순위: ① 유의하게 적음 → ② 0대 → ③ 실제÷기대 낮은 순
+    const sc = r => r.eq[k].verdict === '과소' ? 1 : 0;
+    const z = r => r.eq[k].n === 0 ? 1 : 0;
+    const lr = r => Math.log(Math.max(r.eq[k].ratio, 0.05));
     const list = D.regions.filter(r => sc(r) > 0 || z(r) > 0 || lr(r) < Math.log(0.6))
       .sort((a, b) => sc(b) - sc(a) || z(b) - z(a) || lr(a) - lr(b));
-    note = `세 장비를 함께 봤을 때 점검이 필요한 지역 ${list.length}곳. 순서: ① 기대보다 유의하게 적은 장비 수 → ② 한 대도 없는 장비 수 → ③ 세 장비의 평균 '실제÷기대'가 낮은 순. 칸의 숫자는 실제/기대 대수, 빨강 = 유의하게 적음.`;
-    head = `<th>#</th><th>지역</th><th>유형</th>${EQK.map(x => `<th>${EQ[x]}</th>`).join('')}<th class="n">유의 부족</th><th class="n">0대</th><th class="n">평균 실제÷기대</th>`;
+    note = `${EQ[k]} 기준으로 점검이 필요한 지역 ${list.length}곳 (기대보다 유의하게 적음, 한 대도 없음, 또는 실제가 기대의 60% 미만). 순서: ① 기대보다 유의하게 적은 곳 → ② 한 대도 없는 곳 → ③ '실제÷기대'가 낮은 순. 빨강 = 유의하게 적음.`;
+    head = `<th>#</th><th>지역</th><th>유형</th><th class="n">실제</th><th class="n">기대</th><th class="n">실제÷기대</th><th>판정</th>`;
     total = list.length;
-    rows = list.map((r, i) => [r, i]).filter(([r]) => pass(r)).map(([r, i]) => `<tr class="click" data-id="${r.id}"><td class="n">${i + 1}</td><td>${esc(r.full)}</td><td class="muted">${esc(r.type)}</td>${EQK.map(x => `<td>${badge(r.eq[x])}</td>`).join('')}
-      <td class="n">${sc(r)}</td><td class="n">${z(r)}</td><td class="n">${fmt(Math.exp(lr(r)), 2)}</td></tr>`);
+    rows = list.map((r, i) => [r, i]).filter(([r]) => pass(r)).map(([r, i]) => { const e = r.eq[k]; return `<tr class="click" data-id="${r.id}"><td class="n">${i + 1}</td><td>${esc(r.full)}</td><td class="muted">${esc(r.type)}</td>
+      <td class="n">${e.n}</td><td class="n">${fmt(e.exp, 1)}</td><td class="n" style="${e.verdict === '과소' ? 'color:var(--low);font-weight:700' : ''}">${fmt(e.ratio, 2)}</td><td><span class="badge b-${e.verdict}">${VLABEL[e.verdict]}</span></td></tr>`; });
   } else if (listTab === 'zero') {
     const list = D.regions.filter(r => r.eq[k].n === 0).sort((a, b) => (b.eq[k].near?.km || 0) - (a.eq[k].near?.km || 0));
-    note = `${EQ[k]}가 한 대도 없는 시군구 ${list.length}곳. '가장 가까운 보유 지역'은 시군구 중심점 사이 직선거리 기준이라 실제 이동 거리·시간과는 다릅니다. 기대 대수가 1대 미만이면 인구 규모상 없는 것이 이상하지 않을 수 있습니다.`;
+    note = `${jo(EQ[k],'가')} 한 대도 없는 시군구 ${list.length}곳. '가장 가까운 보유 지역'은 시군구 중심점 사이 직선거리 기준이라 실제 이동 거리·시간과는 다릅니다. 기대 대수가 1대 미만이면 인구 규모상 없는 것이 이상하지 않을 수 있습니다.`;
     head = `<th>지역</th><th>유형</th><th class="n">인구</th><th class="n">고령</th><th class="n">기대 대수</th><th>가장 가까운 보유 지역</th><th class="n">거리</th>`;
     total = list.length;
     rows = list.filter(pass).map(r => { const e = r.eq[k]; return `<tr class="click" data-id="${r.id}"><td>${esc(r.full)}</td><td class="muted">${esc(r.type)}</td><td class="n">${fmt(r.pop / 1e4, 1)}만</td><td class="n">${fmt(r.aged, 1)}%</td>
@@ -403,18 +364,17 @@ function renderList() {
     // 보완 분석(생활권 30km)의 관심 지역: 위쪽 통계 판정(M2)으로는 '기대 수준'이라 앞 탭에 잘 안 나오는 곳
     const C = window.CATCH_DATA || {};
     const row = (x, name) => (C[x] || []).find(y => y.name === name);
-    const ce = r => EQK.filter(x => (row(x, r.full) || {}).concern);
-    const list = D.regions.filter(r => ce(r).length > 0);
-    list.sort((a, b) => ce(b).length - ce(a).length || (row('ct', b.full)?.hub || 0) - (row('ct', a.full)?.hub || 0));
-    note = `보완 분석(생활권 30km)에서 '관심 지역'으로 나온 시군구 ${list.length}곳. 관심 지역 = 30km 안에서 이용할 장비가 주민 수요(M1) 대비 하위 25% + 주민 진료비의 관외 비율 상위 25% + 가장 가까운 다른 지역 거점까지 거리 상위 25%. ${(() => { const u = list.filter(r => EQK.some(x => r.eq[x].verdict === '과소')).length; return u === 0 ? `이 ${list.length}곳은 통계 판정(M2)으로는 세 장비 모두 '과소'가 아닙니다. 통계 판정만으로는 부족 지역으로 잡히지 않는 접근성 취약 지역입니다.` : `이 중 ${list.length - u}곳은 통계 판정(M2)으로는 어느 장비도 '과소'가 아닙니다.`; })()} 순서: 관심 장비 수 → 거점 거리. 칸의 숫자는 생활권 장비÷기대, ■ = 그 장비에서 관심 지역.`;
-    head = `<th>지역</th><th>유형</th>${EQK.map(x => `<th class="n">${EQ[x]}</th>`).join('')}<th class="n">관심 장비</th><th class="n">관외 진료</th><th class="n">거점 거리</th><th class="n">상급종합</th><th>통계 판정(M2, ${EQ[k]})</th>`;
+    const list = D.regions.filter(r => (row(k, r.full) || {}).concern);
+    list.sort((a, b) => (row(k, a.full).ratio - row(k, b.full).ratio));
+    note = `보완 분석(생활권 30km)에서 ${EQ[k]}의 '관심 지역'으로 나온 시군구 ${list.length}곳. 관심 지역 = 30km 안에서 이용할 ${jo(EQ[k],'가')} 주민 수요(M1) 대비 하위 25% + 주민 진료비의 관외 비율 상위 25% + 가장 가까운 다른 지역 거점까지 거리 상위 25%. ${(() => { const u = list.filter(r => r.eq[k].verdict === '과소').length; return u === 0 ? `이 ${list.length}곳은 통계 판정(M2)으로는 '과소'가 아닙니다. 통계 판정만으로는 부족 지역으로 잡히지 않는 접근성 취약 지역입니다.` : `이 중 ${list.length - u}곳은 통계 판정(M2)으로는 '과소'가 아닙니다.`; })()} 순서: 생활권 장비÷기대가 낮은 순.`;
+    head = `<th>지역</th><th>유형</th><th class="n">관내 실제</th><th class="n">생활권</th><th class="n">수요 기대</th><th class="n">생활권÷기대</th><th class="n">관외 진료</th><th class="n">거점 거리</th><th class="n">상급종합</th><th>통계 판정(M2)</th>`;
     total = list.length;
-    rows = list.filter(pass).map(r => { const c = row('ct', r.full) || {}; return `<tr class="click" data-id="${r.id}"><td>${esc(r.full)}</td><td class="muted">${esc(r.type)}</td>
-      ${EQK.map(x => { const y = row(x, r.full) || {}; return `<td class="n" style="${y.concern ? 'font-weight:700' : 'color:var(--sub)'}">${y.concern ? '■ ' : ''}${fmt(y.ratio, 2)}</td>`; }).join('')}
-      <td class="n">${ce(r).length}</td><td class="n">${fmt(c.out, 0)}%</td><td class="n">${fmt(c.hub, 1)}km</td><td class="n">${fmt(c.tert, 0)}km</td><td>${badge(r.eq[k])} ${esc(r.eq[k].verdict)}</td></tr>`; });
+    rows = list.filter(pass).map(r => { const c = row(k, r.full) || {}; return `<tr class="click" data-id="${r.id}"><td>${esc(r.full)}</td><td class="muted">${esc(r.type)}</td>
+      <td class="n">${fmt(c.n)}대</td><td class="n">${fmt(c.c30, 1)}대</td><td class="n">${fmt(c.exp, 1)}대</td><td class="n" style="color:var(--low);font-weight:700">${fmt(c.ratio, 2)}</td>
+      <td class="n">${fmt(c.out, 0)}%</td><td class="n">${fmt(c.hub, 1)}km</td><td class="n">${fmt(c.tert, 0)}km</td><td>${badge(r.eq[k])} ${esc(r.eq[k].verdict)}</td></tr>`; });
   } else {
     const list = D.regions.filter(r => r.eq[k].verdict === '과잉').sort((a, b) => b.eq[k].ratio - a.eq[k].ratio);
-    note = `${EQ[k]}가 기대보다 유의하게 많은 시군구 ${list.length}곳. 주변 지역 환자까지 받는 거점(대학병원·대형병원 소재지)일 가능성이 있어, '과잉'이 곧 낭비를 뜻하지는 않습니다.`;
+    note = `${jo(EQ[k],'가')} 기대보다 유의하게 많은 시군구 ${list.length}곳. 주변 지역 환자까지 받는 거점(대학병원·대형병원 소재지)일 가능성이 있어, '과잉'이 곧 낭비를 뜻하지는 않습니다.`;
     head = `<th>지역</th><th>유형</th><th class="n">인구</th><th class="n">종합병원급</th><th class="n">실제</th><th class="n">기대</th><th class="n">실제÷기대</th>`;
     total = list.length;
     rows = list.filter(pass).map(r => { const e = r.eq[k]; return `<tr class="click" data-id="${r.id}"><td>${esc(r.full)}</td><td class="muted">${esc(r.type)}</td><td class="n">${fmt(r.pop / 1e4, 1)}만</td><td class="n">${r.hosp}곳</td>
@@ -447,7 +407,7 @@ function renderMap() {
   $('#mapTitle').textContent = zero ? `${EQ[k]} 0대 지역` : `${EQ[k]} — 실제÷기대`;
   $('#mapMode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === state.mapMode));
   $('#mapHint').innerHTML = zero
-    ? `빨강: ${EQ[k]}가 한 대도 없는 시군구 (${D.summary.all[k].zero}곳). 점선은 가장 가까운 보유 지역(중심점 직선거리)으로 이어집니다.`
+    ? `빨강: ${jo(EQ[k],'가')} 한 대도 없는 시군구 (${D.summary.all[k].zero}곳). 점선은 가장 가까운 보유 지역(중심점 직선거리)으로 이어집니다.`
     : '색: 실제 ÷ 기대 대수. 진한 색일수록 차이가 큼. 지역을 누르면 상세 정보가 열립니다.';
   svg.querySelectorAll('path').forEach(p => {
     const e = R[p.dataset.id].eq[k];
@@ -525,7 +485,7 @@ function gauge(ratio) {
 
 function eqCard(r, k) {
   const e = r.eq[k];
-  return `<div class="eq ${k === state.eq ? 'cur' : ''}" data-k="${k}" tabindex="0">
+  return `<div class="eq" data-k="${k}">
     <div class="top"><span class="name">${EQ[k]}</span><span class="badge b-${e.verdict}">${VLABEL[e.verdict]}</span></div>
     <div class="big num">${e.n}<small>대</small></div>
     <div class="line"><span>기대 대수</span><b class="num">${fmt(e.exp, 1)}대</b></div>
@@ -539,7 +499,7 @@ function eqCard(r, k) {
 function explain(r, k) {
   const e = r.eq[k], name = EQ[k];
   const tn = fmt(D.summary.byType[r.type][k], 1);
-  let s = `<b>${esc(r.name)}</b>의 ${name}는 <b>${e.n}대</b>로, 인구 10만명당 ${fmt(e.per100k, 1)}대입니다 (같은 ${esc(r.type)} 평균 ${tn}대, 전국 백분위 ${fmt(e.pct)}%). `;
+  let s = `<b>${esc(r.name)}</b>의 ${jo(name,'는')} <b>${e.n}대</b>로, 인구 10만명당 ${fmt(e.per100k, 1)}대입니다 (같은 ${esc(r.type)} 평균 ${tn}대, 전국 백분위 ${fmt(e.pct)}%). `;
   s += `인구 구조만 보면 ${fmt(e.expM1, 1)}대, 의료 인프라까지 고려하면 <b>${fmt(e.exp, 1)}대</b> 정도가 기대됩니다. `;
   if (e.verdict === '과소') s += `실제 보유량은 기대보다 <b style="color:var(--low)">${fmt((1 - e.ratio) * 100)}% 적고</b>, 이 정도로 적을 확률은 ${e.pLow < 0.001 ? '0.1% 미만' : fmt(e.pLow * 100, 1) + '%'}로 <b>우선 점검 대상</b>입니다.`;
   else if (e.verdict === '과잉') s += `실제 보유량은 기대보다 <b style="color:var(--high)">${fmt((e.ratio - 1) * 100)}% 많습니다</b>. 주변 지역 환자를 받는 거점일 가능성이 있습니다.`;
@@ -556,13 +516,12 @@ function catchBox(r, k) {
   if (!window.CATCH_DATA) return '';
   const c = CATCH_DATA[k].find(x => x.name === r.full); if (!c) return '';
   const name = EQ[k];
-  const concernEq = EQK.filter(x => (CATCH_DATA[x].find(y => y.name === r.full) || {}).concern).map(x => EQ[x]);
   const why = {
-    '여전히 과소': `경계 안으로 봐도, 주변 30km까지 넓혀 봐도 주민 수요에 비해 ${name}가 적습니다.`,
+    '여전히 과소': `경계 안으로 봐도, 주변 30km까지 넓혀 봐도 주민 수요에 비해 ${jo(name,'가')} 적습니다.`,
     '숨은 과소': `경계 안 대수는 기대 수준이지만, 주변 인구와 나눠 쓰는 몫으로 보면 부족합니다.`,
-    '빠짐 (인접 지역이 보완)': `경계 안 ${name}는 적지만, 30km 안 이웃 지역 장비까지 보면 기대 수준입니다. 주민 진료비의 ${fmt(c.out, 0)}%가 다른 시군구에서 쓰입니다.`,
+    '빠짐 (인접 지역이 보완)': `경계 안 ${jo(name,'는')} 적지만, 30km 안 이웃 지역 장비까지 보면 기대 수준입니다. 주민 진료비의 ${fmt(c.out, 0)}%가 다른 시군구에서 쓰입니다.`,
     '변화 없음 (적정)': `생활권으로 봐도 판정이 같습니다(기대 수준).`,
-    '거점 역할 (주변과 나눠 씀)': `경계 안 ${name}는 많지만 주변 인구와 나눠 쓰면 기대 수준입니다. 외지 환자를 받는 거점입니다(순유입 ${fmt(c.net, 1)}배).`,
+    '거점 역할 (주변과 나눠 씀)': `경계 안 ${jo(name,'는')} 많지만 주변 인구와 나눠 쓰면 기대 수준입니다. 외지 환자를 받는 거점입니다(순유입 ${fmt(c.net, 1)}배).`,
     '숨은 과잉': `경계 안 대수는 기대 수준이지만, 가까운 이웃 지역 장비까지 이용할 수 있어 생활권으로는 많은 편입니다.`,
     '여전히 과잉': `경계 안으로도, 생활권으로도 기대보다 많습니다. 주변 지역 환자를 받는 거점일 가능성이 큽니다.`,
   }[c.cat] || '';
@@ -578,7 +537,7 @@ function catchBox(r, k) {
     </div>
     <span class="cbadge" style="background:${CCOL[c.cat] || 'var(--mid-bg)'};color:${['#8f2a17','#c4472f','#2f6fb0','#1d4a7a'].includes(CCOL[c.cat]) ? '#fff' : 'var(--ink)'}">${esc(cShort(c.cat))}</span>
     행정구역 기준 <b>${esc(c.vAdm)}</b> → 생활권 기준 <b>${esc(c.vDist)}</b>. ${why}
-    ${c.concern ? `<div style="margin-top:8px;padding:8px 10px;border-left:3px solid var(--ink);background:var(--bg);border-radius:6px"><b>■ 관심 지역</b> — 30km 안에서 이용할 장비가 적고(하위 25%), 주민 진료비의 ${fmt(c.out, 0)}%가 관외에서 쓰이며, 가장 가까운 다른 지역 거점까지 ${fmt(c.hub, 1)}km(상위 25%)입니다. 위쪽 통계 판정으로는 드러나지 않는 접근성 취약 지역입니다.${concernEq.length === 3 ? ' <b>CT·MRI·유방촬영 세 장비 모두</b> 관심 지역입니다.' : concernEq.length > 1 ? ` (${concernEq.join('·')}에서 관심 지역)` : ''}</div>` : ''}
+    ${c.concern ? `<div style="margin-top:8px;padding:8px 10px;border-left:3px solid var(--ink);background:var(--bg);border-radius:6px"><b>■ 관심 지역</b> — 30km 안에서 이용할 장비가 적고(하위 25%), 주민 진료비의 ${fmt(c.out, 0)}%가 관외에서 쓰이며, 가장 가까운 다른 지역 거점까지 ${fmt(c.hub, 1)}km(상위 25%)입니다. 위쪽 통계 판정으로는 드러나지 않는 접근성 취약 지역입니다.</div>` : ''}
   </div>`;
 }
 
@@ -609,8 +568,8 @@ function renderDetail() {
       <div><b class="num">${fmt(r.docs, 2)}</b><span>인구 천명당 의사</span></div>
       <div><b class="num">${fmt(r.fiscal, 1)}%</b><span>재정자립도</span></div>
     </div>
-    <h3>장비 보유 현황</h3>
-    <div class="eqs">${EQK.map(x => eqCard(r, x)).join('')}</div>
+    <h3>${EQ[k]} 보유 현황</h3>
+    <div class="eqs">${eqCard(r, k)}</div>
     <div class="explain">${explain(r, k)}</div>
     ${catchBox(r, k)}
   </section>
@@ -618,7 +577,7 @@ function renderDetail() {
   <section class="card" style="margin-top:20px" id="simCard"></section>
 
   <section class="card" style="margin-top:20px">
-    <div class="inst-tools"><h2 style="margin:0">두 지역 나란히 비교</h2>
+    <div class="inst-tools"><h2 style="margin:0">두 지역 나란히 비교 — ${EQ[k]}</h2>
       <div class="tools"><select id="cmpSel" aria-label="비교할 지역">${[...D.regions].sort((a, b) => a.full.localeCompare(b.full, 'ko')).filter(x => x.id !== r.id)
         .map(x => `<option value="${x.id}">${esc(x.full)}</option>`).join('')}</select><button class="dl" id="dlCmp">CSV 내려받기</button></div></div>
     <div class="scroll" style="max-height:none;margin-top:10px"><table class="cmp" id="cmpTable"></table></div>
@@ -636,36 +595,34 @@ function renderDetail() {
   </section>
 
   <section class="card" style="margin-top:20px">
-    <div class="inst-tools"><h2 style="margin:0">장비 보유 의료기관 (${inst.length}곳)</h2>
-      <span><label><input type="checkbox" id="onlyEq" checked> ${EQ[k]} 보유 기관만</label>
-      ${hasDetail ? `<label style="margin-left:10px"><input type="checkbox" id="onlyEr"> 응급실 있는 곳만</label>` : ''}
+    <div class="inst-tools"><h2 style="margin:0">${EQ[k]} 보유 의료기관 (${withEq.length}곳)</h2>
+      <span>${hasDetail ? `<label><input type="checkbox" id="onlyEr"> 응급실 있는 곳만</label>` : ''}
       <button class="dl" id="dlInst" style="margin-left:10px">CSV 내려받기</button></span></div>
     ${hasDetail ? `<p class="muted" style="margin:8px 0 0">${erSummary}</p>` : ''}
-    ${hasLoc ? `<div class="locmap" id="locMap"></div>
-      <p class="muted" style="margin:4px 0 0"><i class="pin on"></i>${EQ[k]} 보유 <i class="pin"></i>다른 장비만 보유 · 점에 마우스를 올리면 기관명이 보이고, 누르면 아래 표에서 찾아 줍니다.</p>` : ''}
+    ${hasLoc && withEq.length ? `<div class="locmap" id="locMap"></div>
+      <p class="muted" style="margin:4px 0 0"><i class="pin on"></i>${EQ[k]} 보유 기관 · 점에 마우스를 올리면 기관명이 보이고, 누르면 아래 표에서 찾아 줍니다.</p>` : ''}
     <div class="scroll" style="margin-top:10px"><table id="instTable">
-      <thead><tr><th>기관명</th><th>종별</th>${EQK.map(x => `<th class="n">${EQ[x]}</th>`).join('')}${hasDetail ? '<th>응급실</th><th>평일 진료</th><th>토요일</th>' : ''}${hasLoc ? '<th>주소</th><th>전화</th>' : ''}</tr></thead><tbody></tbody></table></div>
+      <thead><tr><th>기관명</th><th>종별</th><th class="n">${EQ[k]} 대수</th>${hasDetail ? '<th>응급실</th><th>평일 진료</th><th>토요일</th>' : ''}${hasLoc ? '<th>주소</th><th>전화</th>' : ''}</tr></thead><tbody></tbody></table></div>
     <p class="muted">출처: 건강보험심사평가원 의료장비 상세 현황(2025.12.31)${hasDetail ? ', 의료기관별상세정보서비스(공공데이터포털 API)' : ''}</p>
   </section>`;
 
-  box.querySelectorAll('.eq').forEach(c => { c.onclick = () => setEq(c.dataset.k); c.onkeydown = e => e.key === 'Enter' && setEq(c.dataset.k); });
   box.querySelectorAll('tr.click').forEach(t => t.onclick = () => select(t.dataset.id));
   const drawInst = () => {
-    const only = $('#onlyEq').checked, onlyEr = hasDetail && $('#onlyEr').checked;
-    const rows = inst.filter(x => (!only || x[2 + ki] > 0) && (!onlyEr || (x[5] && x[5] !== '없음')));
+    const onlyEr = hasDetail && $('#onlyEr').checked;
+    const rows = inst.filter(x => x[2 + ki] > 0 && (!onlyEr || (x[5] && x[5] !== '없음')));
     const erCell = v => !v ? '<td class="muted">–</td>' : v === '없음' ? '<td class="muted">없음</td>' : `<td><span class="badge b-과잉">${esc(v)}</span></td>`;
-    $('#instTable tbody').innerHTML = rows.map(x => `<tr data-i="${inst.indexOf(x)}"><td>${esc(x[0])}</td><td>${esc(x[1])}</td>${EQK.map((_, i) => `<td class="n">${x[2 + i] || ''}</td>`).join('')}${hasDetail ? `${erCell(x[5])}<td class="num">${esc(x[6] || '–')}${x[8] === 'Y' ? ' <span class="muted">야간</span>' : ''}</td><td class="num">${x[6] ? esc(x[7] || '휴진') : '–'}</td>` : ''}${hasLoc ? `<td class="addr">${esc(x[9] || '–')}</td><td class="num">${esc(x[10] || '–')}</td>` : ''}</tr>`).join('')
-      || `<tr><td colspan="10" class="muted">조건에 맞는 기관이 없습니다.</td></tr>`;
-    if (hasLoc) drawLocMap(r, inst, ki, rows);
+    $('#instTable tbody').innerHTML = rows.map(x => `<tr data-i="${inst.indexOf(x)}"><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td class="n">${x[2 + ki]}</td>${hasDetail ? `${erCell(x[5])}<td class="num">${esc(x[6] || '–')}${x[8] === 'Y' ? ' <span class="muted">야간</span>' : ''}</td><td class="num">${x[6] ? esc(x[7] || '휴진') : '–'}</td>` : ''}${hasLoc ? `<td class="addr">${esc(x[9] || '–')}</td><td class="num">${esc(x[10] || '–')}</td>` : ''}</tr>`).join('')
+      || `<tr><td colspan="10" class="muted">${esc(r.name)}에는 ${jo(EQ[k],'를')} 보유한 의료기관이 없습니다.</td></tr>`;
+    if (hasLoc && rows.length) drawLocMap(r, inst, ki, rows);
   };
-  $('#onlyEq').onchange = drawInst; if (hasDetail) $('#onlyEr').onchange = drawInst; drawInst();
+  if (hasDetail) $('#onlyEr').onchange = drawInst; drawInst();
 
-  $('#dlInst').onclick = () => downloadTable($('#instTable'), `보유기관_${r.full}`);
+  $('#dlInst').onclick = () => downloadTable($('#instTable'), `${EQ[k]}_보유기관_${r.full}`);
   $('#dlSim').onclick = () => downloadTable($('#simTable'), `비슷한지역_${r.full}_${EQ[k]}`);
   if (!R[state.cmp] || state.cmp === r.id) state.cmp = r.similar[0];
   $('#cmpSel').value = state.cmp;
   $('#cmpSel').onchange = e => { state.cmp = e.target.value; drawCompare(r); };
-  $('#dlCmp').onclick = () => downloadTable($('#cmpTable'), `지역비교_${r.full}_${R[state.cmp].full}`);
+  $('#dlCmp').onclick = () => downloadTable($('#cmpTable'), `지역비교_${EQ[k]}_${r.full}_${R[state.cmp].full}`);
   drawCompare(r);
   drawSim(r, k);
 }
@@ -684,7 +641,7 @@ function drawLocMap(r, inst, ki, shown) {
   svg.setAttribute('viewBox', `${x0 - pad} ${y0 - pad} ${w} ${h}`);
   const rad = Math.max(w, h) / 90;
   svg.insertAdjacentHTML('beforeend', pts.sort((a, c) => (a[2 + ki] > 0) - (c[2 + ki] > 0)).map(x =>
-    `<circle class="${x[2 + ki] > 0 ? 'on' : ''}" cx="${x[11]}" cy="${x[12]}" r="${rad}" stroke-width="${rad / 3}" data-i="${inst.indexOf(x)}"><title>${esc(x[0])} (${EQK.map((q, i) => x[2 + i] ? EQ[q] + ' ' + x[2 + i] : '').filter(Boolean).join(', ')})</title></circle>`).join(''));
+    `<circle class="${x[2 + ki] > 0 ? 'on' : ''}" cx="${x[11]}" cy="${x[12]}" r="${rad}" stroke-width="${rad / 3}" data-i="${inst.indexOf(x)}"><title>${esc(x[0])} (${EQ[state.eq]} ${x[2 + ki]}대)</title></circle>`).join(''));
   svg.querySelectorAll('circle').forEach(c => c.onclick = () => {
     const tr = $(`#instTable tr[data-i="${c.dataset.i}"]`); if (!tr) return;
     $('#instTable').querySelectorAll('tr.hl').forEach(t => t.classList.remove('hl'));
@@ -709,7 +666,7 @@ function drawCompare(r) {
     ${row('종합병원급 기관', r.hosp, c.hosp, v => v + '곳', true)}
     ${row('인구 천명당 의사', r.docs, c.docs, v => fmt(v, 2), true)}
     ${row('재정자립도', r.fiscal, c.fiscal, v => fmt(v, 1) + '%', true)}
-    ${EQK.map(x => { const a = r.eq[x], b = c.eq[x]; return `<tr class="sec"><td colspan="3">${EQ[x]}</td></tr>
+    ${[state.eq].map(x => { const a = r.eq[x], b = c.eq[x]; return `<tr class="sec"><td colspan="3">${EQ[x]}</td></tr>
       ${row('실제 대수', a.n, b.n, v => v + '대')}
       ${row('기대 대수', a.exp, b.exp, v => fmt(v, 1) + '대')}
       ${row('인구 10만명당', a.per100k, b.per100k, v => fmt(v, 1) + '대', true)}
@@ -729,7 +686,7 @@ function drawSim(r, k) {
   let need = 0; while (verdictOf(e.n + need, e.exp, a) === '과소' && need < 200) need++;
   const add = state.add, y = e.n + add, v = verdictOf(y, e.exp, a);
   box.innerHTML = `<h2>장비를 늘리면? — ${EQ[k]}</h2>
-    <p class="muted" style="margin-top:-6px">${esc(r.name)}에 ${EQ[k]}를 더 들여온다고 가정하고, 같은 모형으로 판정을 다시 계산합니다.</p>
+    <p class="muted" style="margin-top:-6px">${esc(r.name)}에 ${jo(EQ[k],'를')} 더 들여온다고 가정하고, 같은 모형으로 판정을 다시 계산합니다.</p>
     <div class="sim">
       <div class="step" role="group" aria-label="추가 대수"><button id="simMinus" aria-label="1대 줄이기">−</button><b class="num">+${add}</b><button id="simPlus" aria-label="1대 늘리기">+</button></div>
       <div class="simres">
@@ -745,29 +702,6 @@ function drawSim(r, k) {
       <br><span class="muted">기대 대수는 '인구·인프라 조건이 비슷한 지역이 보통 가진 대수'이며, 의학적으로 필요한 적정 대수를 뜻하지 않습니다.</span></div>`;
   $('#simMinus').onclick = () => { state.add = Math.max(0, state.add - 1); drawSim(r, k); };
   $('#simPlus').onclick = () => { state.add = Math.min(50, state.add + 1); drawSim(r, k); };
-}
-
-// ---------------------------------------------------------------- 가설 요약
-function renderHyp() {
-  const H = D.hyp; if (!H) { $('#hyps').innerHTML = '<p class="muted">가설 검정 결과 없음</p>'; return; }
-  const p = v => v < 0.001 ? 'p<0.001' : 'p=' + fmt(v, 3);
-  const tagCls = v => v.startsWith('지지') ? 't-yes' : v.startsWith('부분') ? 't-part' : 't-no';
-  // 근거 수치 (검정 결과에서 자동으로 읽음)
-  const h3all = H.h3.filter(x => x.test === '상호작용 전체');
-  const h4a = H.h4.filter(x => x.how === '절대값 차이');
-  const evidence = {
-    H1: `수요만 본 모형에 인프라를 더했을 때 설명력 향상: ${H.h1.map(x => `${x.eq} ${p(x.p)}`).join(' · ')}`,
-    H2: `지니계수 (인구 기준 → 인프라 반영 기준): ${H.h2.map(x => `${x.eq} ${fmt(x.giniA, 2)}→${fmt(x.giniB, 2)}`).join(' · ')}`,
-    H3: `지역유형별 차이 전체: ${h3all.map(x => `${x.eq} ${p(x.p)}`).join(' · ')}`,
-    H4: `크기 차이(종합병원급 − 고령): ${h4a.filter(x => x.cmp.startsWith('종합')).map(x => `${x.eq} ${fmt(x.est, 2)} (${p(x.p)})`).join(' · ')}`,
-  };
-  $('#hyps').innerHTML = H.summary.map(s => `<div class="hyp card" style="padding:16px">
-      <h3 style="margin:0">${s.id}<span class="tag ${tagCls(s.verdict)}">${esc(s.verdict)}</span></h3>
-      <q>${esc(s.text)}</q>
-      <p><b>${esc(s.plain)}</b></p>
-      <p class="muted">${evidence[s.id] || ''}</p></div>`).join('');
-  $('#defs').innerHTML = (H.definitions || []).map(t => `<li>${esc(t)}</li>`).join('');
-  $('#limits').innerHTML = (H.limits || []).map(t => `<li>${esc(t)}</li>`).join('');
 }
 
 // ---------------------------------------------------------------- 보완 분석: 생활권 재판정
@@ -856,47 +790,10 @@ function renderCatch() {
         <td class="n" style="color:var(--low);font-weight:700">${fmt(r.ratio, 2)}배</td><td class="n">${fmt(r.out, 1)}%</td><td class="n">${fmt(r.hub, 1)}km</td><td class="n">${fmt(r.tert, 0)}km</td>
         <td class="n">${r.island > 0 ? fmt(r.island, r.island < 10 ? 1 : 0) + '%' : '–'}</td><td><span class="badge b-${esc(r.vM2)}">${esc(VLABEL[r.vM2] || r.vM2)}</span></td></tr>`; }).join('') + '</tbody>';
   document.querySelectorAll('#cChanged tr.click, #cConcern tr.click').forEach(t => t.onclick = () => { if (!t.dataset.id) return; select(t.dataset.id); window.scrollTo({top: $('main').offsetTop - 70, behavior: 'smooth'}); });
-  // 세 장비 공통 관심 지역
-  const sets = EQK.map(x => new Set(C[x].filter(r => r.concern).map(r => r.name)));
-  const common = [...sets[0]].filter(n => sets.every(s => s.has(n)));
-  $('#cCommon').innerHTML = `<b>CT·MRI·유방촬영 모두에서 관심 지역: ${common.length}곳</b> — ${common.map(esc).join(', ') || '없음'}. 장비 한 종류가 아니라 영상 진단 전반의 접근성이 취약한 곳으로, 우선 지원·광역 거점 연계를 검토할 대상입니다.`;
-  // 해석 (현재 장비 수치로 자동 작성)
-  const hubs = rows.filter(r => r.cat === '거점 역할 (주변과 나눠 씀)'), fill = rows.filter(r => r.cat === '빠짐 (인접 지역이 보완)');
-  const med = a => a.length ? quantile(a, .5) : null;
-  $('#cRead').innerHTML = [
-    hubs.length ? `<b>거점 역할 ${hubs.length}곳</b>(${hubs.map(r => esc(r.name)).join(', ')})의 '많음'은 주변 지역 몫입니다. 이 지역들의 순유입배수 중앙값은 ${fmt(med(hubs.map(r => r.net)), 1)}배로, 실제로 외지 환자를 받는 곳입니다.` : '',
-    fill.length ? `<b>인접 보완 ${fill.length}곳</b>(${fill.map(r => esc(r.name)).join(', ')})은 경계 안 장비는 적지만 가까운 이웃 지역으로 메워집니다. 관외 유출률 중앙값 ${fmt(med(fill.map(r => r.out)), 0)}%.` : '',
-    `<b>관심 지역 ${con.length}곳</b>은 모두 군 단위이고, 통계 판정으로는 드러나지 않던 곳입니다. 행정구역 판정의 '기대 수준'이 곧 '문제없음'은 아니라는 점을 보여 줍니다.`,
-  ].filter(Boolean).map(t => `<li>${t}</li>`).join('');
-}
-
-// ---------------------------------------------------------------- 첫 화면 핵심 결과 (숫자는 모두 데이터에서 계산)
-function renderKeys() {
-  const H = D.hyp, go = id => `<a href="#${id}" onclick="event.preventDefault();document.getElementById('${id}').scrollIntoView({behavior:'smooth'})">`;
-  const gini = H.h2.map(g => `${g.eq} ${fmt(g.giniA, 2)}→${fmt(g.giniB, 2)}`).join(' · ');
-  const under = EQK.map(x => `${EQ[x]} ${D.regions.filter(r => r.eq[x].verdict === '과소').length}곳`).join(' · ');
-  let third = '';
-  if (window.CATCH_DATA) {
-    const CD = CATCH_DATA, names = new Set(EQK.flatMap(x => CD[x].filter(y => y.concern).map(y => y.name)));
-    const all3 = [...names].filter(n => EQK.every(x => (CD[x].find(y => y.name === n) || {}).concern));
-    const regs = D.regions.filter(r => names.has(r.full));
-    const notUnder = regs.filter(r => EQK.every(x => r.eq[x].verdict !== '과소')).length;
-    third = `<div><b class="k">③ 생활권으로 보면 다른 곳이 보인다</b>
-      주민이 30km 안에서 이용할 장비가 적고, 관외 진료가 많고, 거점이 먼 <b>관심 지역 ${names.size}곳</b>은 ${notUnder === regs.length ? '모두' : `${notUnder}곳이`} ②의 통계 판정으로는 '과소'가 아니었다.
-      <span class="n">세 장비 모두 관심 지역: ${all3.map(n => n.split(' ')[1]).join('·')}</span><br>${go('catch')}보완 분석 보기 ↓</a></div>`;
-  }
-  $('#keys').innerHTML = `
-    <div><b class="k">① 장비는 병원이 있는 곳에 모여 있다</b>
-      인구·고령화를 감안해도 병원·의원·병상이 많은 지역에 장비가 많았고(H1, 세 장비 모두 p&lt;0.001), 의료기관 여건까지 감안하면 지역 간 격차가 줄었다(H2, 지니계수 ${gini}).
-      <br>${go('hyps')}가설 검정 보기 ↓</a></div>
-    <div><b class="k">② 같은 여건에 비해 확실히 적은 곳은 소수</b>
-      인구·의료기관 여건이 비슷한 지역과 비교해 장비가 유의하게 적은 곳은 ${under}으로, 주로 도시 지역이었다.
-      <br>${go('map')}지도·목록 보기 ↓</a></div>
-    ${third}`;
 }
 
 // ---------------------------------------------------------------- 시작
-renderSeg(); buildMap(); initSearch(); renderHyp(); renderGap(); renderKeys(); if (C) buildCatchMap();
+renderSeg(); buildMap(); initSearch(); renderGap(); if (C) buildCatchMap();
 const start = location.hash.slice(1);
 state.id = R[start] ? start : (D.regions.find(r => r.name === '해남군') || D.regions[0]).id;
 $('#fSido').innerHTML = '<option value="">전체 시도</option>' + [...new Set(D.regions.map(r => r.sido))].map(s => `<option>${esc(s)}</option>`).join('');
