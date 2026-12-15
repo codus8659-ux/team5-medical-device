@@ -11,7 +11,7 @@
 -->
 <style>
 :root{
-  --bg:#f4f3ef; --card:#fff; --ink:#1b1d22; --sub:#5f6570; --faint:#8b909a; --line:#e4e2db;
+  --bg:#f4f3ef; --card:#fff; --ink:#1b1d22; --sub:#5f6570; --faint:#737883; --line:#e4e2db;
   --low:#c4472f; --low-bg:#fbe9e4; --high:#2f6fb0; --high-bg:#e5eef8; --mid-bg:#eeeeeb;
   --accent:#1f6f6a; --accent-bg:#e3f0ee;
   --radius:16px; --shadow:0 1px 2px rgba(20,20,30,.04),0 6px 20px rgba(20,20,30,.06);
@@ -92,75 +92,93 @@ main{max-width:1280px;margin:0 auto;padding:28px 28px 60px}
 #rmap path{stroke:#fff;stroke-width:.7;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .35s,opacity .35s}
 #rmap path:hover{stroke:var(--ink);stroke-width:1.6}
 #rmap path.sel{stroke:var(--ink);stroke-width:2.6;filter:drop-shadow(0 4px 5px rgba(0,0,0,.35))}
-#rmap.zoomed path:not(.sel){opacity:.5}
+#rmap.zoomed path:not(.sel){opacity:.45}
+#rmap.zoomed path.sel{stroke-width:3.5}
+#rmap .names{pointer-events:none}
+#rmap .names text{font-weight:600;fill:#4a4e57;stroke:rgba(255,255,255,.85)}
+#rmap .names text.me{font-weight:800;fill:var(--ink);stroke:#fff}
 #rmap .pins{pointer-events:none} #rmap .pins [data-id]{pointer-events:auto;cursor:pointer}
 #rmap.zoomed .pins{display:none}
 #rmap .pin{stroke:#fff;vector-effect:non-scaling-stroke;stroke-width:1.5}
 #rmap .pulse{fill:none;stroke:var(--low);stroke-width:2;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
 @keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}
-#rmap text{font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;fill:var(--ink)}
+#rmap text{paint-order:stroke;stroke-linejoin:round} #rmap .pins text{font-weight:800;stroke:#fff;stroke-width:5px;stroke-linejoin:round;fill:var(--ink)}
 #rmap .inst circle{stroke:#fff;vector-effect:non-scaling-stroke;stroke-width:1.2;cursor:pointer}
 #rmap .inst circle.on{fill:var(--accent)} #rmap .inst circle.off{fill:#b9b6ad}
 #rmap .inst circle.hi{stroke:var(--ink);stroke-width:2.5}
-.zoomout{position:absolute;right:10px;top:10px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow);display:none}
+.zoomout{position:absolute;z-index:2;right:10px;top:10px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow);display:none}
 #rmap.zoomed .zoomout{display:block}
-.mlegend{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--faint);margin-top:6px}
-.scale{display:flex;align-items:center;gap:6px}
-.scale b{display:inline-block;width:120px;height:8px;border-radius:99px;background:linear-gradient(90deg,#c4472f,#e3b3a7,#d9d7d0,#a9c0da,#2f6fb0)}
+.mlegend{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--sub);margin-top:8px;font-weight:500}
+.scale{display:flex;align-items:center;gap:8px}
+.scale b{display:inline-block;width:130px;height:10px;border-radius:99px;background:linear-gradient(90deg,#c4472f,#e3b3a7,#d9d7d0,#a9c0da,#2f6fb0)}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;padding:7px 11px;border-radius:9px;font-size:13px;display:none;z-index:30;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 
-.rpanel{position:sticky;top:122px}
-.rpanel .card{padding:20px 22px}
-.empty h3{font-size:19px}
-.picks{display:grid;gap:8px;margin-top:12px}
-.pick{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;transition:transform .12s,border-color .12s}
+.rpanel{position:sticky;top:118px}
+.rpanel .card{padding:22px 24px;max-height:calc(100vh - 134px);overflow:auto;scrollbar-width:thin}
+.empty h3{font-size:20px}
+.picks{display:grid;gap:8px;margin-top:10px}
+.pick{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;font-size:15px;transition:transform .12s,border-color .12s}
 .pick:hover{transform:translateX(2px);border-color:var(--ink)}
-.pick small{color:var(--faint)}
+.pick small{color:var(--sub);font-size:13px}
+
+/* 지역 카드: 이름 → 결론 → 숫자 두 개 → 세 장비 → 접는 칸 */
 .rhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.rhead h3{font-size:26px;margin:0;letter-spacing:-.03em}
-.xbtn{border:0;background:var(--mid-bg);width:30px;height:30px;border-radius:50%;cursor:pointer;color:var(--sub);flex:none}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
-.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--mid-bg);color:var(--sub);font-weight:600}
-.verdict{border-radius:14px;padding:14px 16px 12px;margin-bottom:14px}
-.verdict.v-과소{background:var(--low-bg)} .verdict.v-과잉{background:var(--high-bg)} .verdict.v-적정범위{background:#f3f2ee}
-.verdict .vt{font-size:13px;font-weight:700}
-.v-과소 .vt{color:var(--low)} .v-과잉 .vt{color:var(--high)} .v-적정범위 .vt{color:var(--sub)}
-.verdict .vs{font-size:16px;line-height:1.5;margin:4px 0 10px}
-.nline{position:relative;height:46px;margin:6px 6px 0}
-.nline .trk{position:absolute;left:0;right:0;top:20px;height:6px;border-radius:99px;background:rgba(0,0,0,.07)}
-.nline .band{position:absolute;top:16px;height:14px;border-radius:99px;background:rgba(60,60,60,.16)}
-.nline .exp{position:absolute;top:12px;width:2px;height:22px;background:var(--ink);opacity:.55}
-.nline .act{position:absolute;top:14px;width:18px;height:18px;border-radius:50%;margin-left:-9px;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
-.nline .lbl{position:absolute;top:34px;font-size:11px;color:var(--sub);transform:translateX(-50%);white-space:nowrap}
-.nline .lbl.up{top:-4px;font-weight:700;color:var(--ink)}
-.eqt{width:100%;border-collapse:collapse;font-size:14px}
-.eqt th{font-size:12px;color:var(--faint);font-weight:600;text-align:right;padding:4px 6px}
-.eqt th:first-child,.eqt td:first-child{text-align:left}
-.eqt td{padding:9px 6px;border-top:1px solid var(--line);text-align:right}
-.eqt tr.row{cursor:pointer} .eqt tr.row:hover td{background:#faf9f6}
-.eqt tr.cur td{background:#f6f5f1;font-weight:700}
-.badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.rhead h3{font-size:28px;margin:0;letter-spacing:-.03em;line-height:1.25}
+.rmeta{color:var(--sub);font-size:14px;margin:4px 0 16px}
+.xbtn{border:0;background:var(--mid-bg);width:34px;height:34px;border-radius:50%;cursor:pointer;color:var(--sub);flex:none;font-size:15px}
+.verdict{border-radius:16px;padding:16px 18px}
+.verdict.v-과소{background:var(--low-bg)} .verdict.v-과잉{background:var(--high-bg)} .verdict.v-적정범위{background:#f1f0ec}
+.pill{display:inline-block;font-size:14px;font-weight:800;padding:3px 11px;border-radius:99px;color:#fff}
+.v-과소 .pill{background:var(--low)} .v-과잉 .pill{background:var(--high)} .v-적정범위 .pill{background:#7a7f88}
+.verdict .vs{font-size:17px;line-height:1.55;margin:10px 0 14px;font-weight:500}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:rgba(255,255,255,.75);border-radius:12px;padding:10px 14px}
+.stat span{display:block;font-size:13px;color:var(--sub);font-weight:600}
+.stat b{font-size:30px;letter-spacing:-.02em;line-height:1.2}
+.stat b small{font-size:16px;font-weight:600;margin-left:2px}
+.v-과소 .stat.me b{color:var(--low)} .v-과잉 .stat.me b{color:var(--high)}
+.stat em{display:block;font-style:normal;font-size:12.5px;color:var(--sub)}
+.sec{margin-top:22px}
+.sec h4{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px 12px 10px;cursor:pointer;text-align:left;transition:border-color .12s,transform .12s}
+.tile:hover{transform:translateY(-1px);border-color:#bdbab1}
+.tile.cur{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.tile .nm{font-size:14px;font-weight:700}
+.tile .big{font-size:26px;font-weight:800;line-height:1.2;margin:2px 0}
+.tile .big small{font-size:14px;font-weight:600}
+.tile .rg{font-size:13px;color:var(--sub)}
+.tile .badge{display:inline-block;margin-top:6px}
+.tile.t-과소 .big{color:var(--low)} .tile.t-과잉 .big{color:var(--high)}
+.badge{font-size:13px;font-weight:700;padding:2px 9px;border-radius:7px;white-space:nowrap}
 .b-과소{background:var(--low-bg);color:var(--low)} .b-과잉{background:var(--high-bg);color:var(--high)} .b-적정범위{background:var(--mid-bg);color:var(--sub)}
-.sec{margin-top:18px}
-.sec h4{font-size:14px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
-.tag{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-bg);padding:1px 7px;border-radius:99px}
-.catchline{border:1px dashed #cfccc3;border-radius:12px;padding:10px 12px;font-size:14px}
-.catchline button{border:0;background:none;color:var(--accent);font-weight:700;cursor:pointer;padding:0;margin-top:4px}
-.ilist{display:grid;gap:4px;max-height:230px;overflow:auto;margin:0 -4px;padding:0 4px}
-.irow{display:grid;grid-template-columns:1fr auto;gap:8px;padding:7px 9px;border-radius:9px;cursor:default;font-size:14px}
+.tag{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-bg);padding:1px 8px;border-radius:99px}
+.hint{font-size:13px;color:var(--sub);margin:8px 0 0}
+details.fold{border-top:1px solid var(--line);margin-top:16px}
+details.fold:first-of-type{margin-top:22px}
+details.fold summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:14px 0;font-size:16px;font-weight:700}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold summary .sub{font-weight:500;color:var(--sub);font-size:14px}
+details.fold summary::after{content:'';margin-left:auto;width:9px;height:9px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+details.fold[open] summary::after{transform:rotate(-135deg) translateY(-3px)}
+details.fold .body{padding:0 0 14px}
+.catchline{background:#f7f6f2;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.6}
+.catchline b{font-size:16px}
+.linkbtn{border:0;background:none;color:var(--accent);font-weight:700;cursor:pointer;padding:0;margin-top:8px;font-size:14px}
+.ilist{display:grid;gap:2px}
+.irow{display:grid;grid-template-columns:1fr auto;gap:10px;padding:9px 10px;border-radius:10px;font-size:15px;align-items:center}
 .irow:hover,.irow.hi{background:#f3f2ee}
-.irow small{color:var(--faint);display:block;font-size:12px}
-.irow .cnt{font-size:12px;color:var(--sub);text-align:right;white-space:nowrap}
-.irow .cnt b{color:var(--ink)}
-details.more{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
-details.more summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;display:flex;justify-content:space-between}
-details.more summary::after{content:'＋';color:var(--faint)} details.more[open] summary::after{content:'－'}
-.simrow{display:grid;grid-template-columns:7.5em 1fr 4.5em;gap:8px;align-items:center;font-size:13px;padding:4px 0;cursor:pointer}
-.simrow:hover{color:var(--accent)}
-.simrow .bt{height:8px;border-radius:99px;background:var(--mid-bg);position:relative}
+.irow small{color:var(--sub);display:block;font-size:13px}
+.irow .cnt{font-size:13px;color:var(--sub);text-align:right}
+.irow .cnt b{color:var(--ink);font-size:14px}
+.irow .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.simrow{display:grid;grid-template-columns:6.5em 1fr 5em;gap:10px;align-items:center;font-size:15px;padding:7px 4px;cursor:pointer;border-radius:8px}
+.simrow:hover{background:#f6f5f1}
+.simrow .bt{height:10px;border-radius:99px;background:var(--mid-bg);position:relative}
+.simrow .bt::after{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.35}
 .simrow .bt i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
-.simrow.me{font-weight:700;cursor:default}
-@media(max-width:980px){.rgrid{grid-template-columns:1fr}.rpanel{position:static}}
+.simrow.me{font-weight:800;cursor:default}
+.simrow.me:hover{background:none}@media(max-width:980px){.rgrid{grid-template-columns:1fr}.rpanel{position:static}}
 
 footer{max-width:1280px;margin:0 auto;padding:0 28px 40px;color:var(--faint);font-size:12px}
 
@@ -194,7 +212,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 28px 40px;color:var(--faint);fon
         </div>
         <div class="marks" id="marks"></div>
         <div id="rmap"><button class="zoomout" id="zoomout">⤢ 전국 보기</button></div>
-        <div class="mlegend"><span class="scale">기대보다 적음 <b></b> 많음</span><span id="mhint">지역을 누르면 확대되고 오른쪽에 내용이 나옵니다</span></div>
+        <div class="mlegend"><span class="scale"><span style="color:var(--low);font-weight:700">장비가 기대보다 적음</span> <b></b> <span style="color:var(--high);font-weight:700">많음</span></span><span id="mhint">지역을 누르면 확대되고 오른쪽에 내용이 나옵니다</span></div>
       </div>
       <div class="rpanel"><div class="card" id="rcard"></div></div>
     </div>
@@ -257,7 +275,7 @@ const PAGES = [
 ];
 const EQK = ['ct', 'mri', 'mammo'];
 const EQ = D.equip;
-const state = {page: 'region', eq: 'ct', id: null, marks: {low: true, high: false, zero: false}};
+const state = {page: 'region', eq: 'ct', id: null, marks: {low: true, high: false, zero: false}, folds: {inst: true}};
 const R = Object.fromEntries(D.regions.map(r => [r.id, r]));
 const VLABEL = {'과소': '기대보다 적음', '과잉': '기대보다 많음', '적정범위': '기대 수준'};
 
@@ -335,7 +353,7 @@ function buildRegionMap() {
   const m = D.map;
   $('#rmap').insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="시군구 지도">
     <g class="areas">${Object.entries(m.paths).map(([id, d]) => `<path data-id="${id}" d="${d}"/>`).join('')}</g>
-    <g class="inst"></g><g class="pins"></g></svg>`);
+    <g class="names"></g><g class="inst"></g><g class="pins"></g></svg>`);
   const tip = $('#tip');
   svgR().querySelectorAll('path').forEach(p => {
     p.onclick = () => nav('region', p.dataset.id);
@@ -401,7 +419,7 @@ function zoomTo(id) {
   const t0 = performance.now(), dur = 550, ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   const step = now => { const t = Math.min((now - t0) / dur, 1), e = ease(t); setVB(from.map((f, i) => f + (to[i] - f) * e)); if (t < 1) vbAnim = requestAnimationFrame(step); };
   vbAnim = requestAnimationFrame(step);
-  targetVB = to; drawInst(to);
+  targetVB = to; drawInst(to); drawNames(id ? to : null);
 }
 // 확대했을 때 그 지역의 장비 보유 기관 위치 (점)
 function drawInst(vb) {
@@ -412,6 +430,21 @@ function drawInst(vb) {
   g.querySelectorAll('circle').forEach(c => {
     c.onmouseenter = () => hiInst(c.dataset.i, true); c.onmouseleave = () => hiInst(c.dataset.i, false);
   });
+}
+// 확대했을 때 화면 안의 지역 이름 (선택 지역은 크게)
+function drawNames(vb) {
+  const g = svgR().querySelector('.names');
+  if (!vb) { g.innerHTML = ''; return; }
+  const c = centers(), fs = vb[2] / 34, out = [], s = c[state.id];
+  const meY = s ? s.b.y - fs * .4 : 0, meW = s ? R[state.id].name.length * fs * 1.4 * .55 + fs * 2 : 0;
+  Object.entries(c).forEach(([id, p]) => {
+    if (s && Math.abs(p.y - meY) < fs * 1.6 && Math.abs(p.x - s.x) < meW + R[id].name.length * fs * .5) return;   // 선택 지역 이름과 겹치면 생략
+    if (id === state.id || p.x < vb[0] || p.x > vb[0] + vb[2] || p.y < vb[1] || p.y > vb[1] + vb[3]) return;
+    if (p.b.width < vb[2] / 14 && p.b.height < vb[3] / 14) return;   // 너무 작은 이웃은 이름 생략
+    out.push(`<text class="nb" x="${p.x}" y="${p.y}" font-size="${fs}" stroke-width="${fs * .16}" text-anchor="middle">${esc(R[id].name)}</text>`);
+  });
+  if (s) out.push(`<text class="me" x="${s.x}" y="${s.b.y - fs * .4}" font-size="${fs * 1.4}" stroke-width="${fs * .22}" text-anchor="middle">${esc(R[state.id].name)}</text>`);
+  g.innerHTML = out.join('');
 }
 function hiInst(i, on) {
   const c = svgR().querySelector(`.inst circle[data-i="${i}"]`), row = document.querySelector(`.irow[data-i="${i}"]`);
@@ -442,53 +475,56 @@ function renderCard() {
     return;
   }
   const r = R[state.id], e = r.eq[k], [lo, hi] = nbRange(e.exp, D.alpha[k]);
-  // 한 줄 설명
+  // 결론 한 문장
   let s;
-  if (e.verdict === '과소') s = `비슷한 조건의 지역은 보통 <b>${lo}~${hi}대</b>를 갖고 있는데, 이 지역은 <b>${e.n}대</b>로 확실히 적습니다.`;
-  else if (e.verdict === '과잉') s = `비슷한 조건의 지역은 보통 <b>${lo}~${hi}대</b>인데, 이 지역은 <b>${e.n}대</b>로 확실히 많습니다. 주변 지역 환자까지 받는 거점일 수 있습니다.`;
-  else if (e.n === 0) s = `비슷한 조건이면 보통 <b>${lo}~${hi}대</b>라, 한 대도 없어도 통계적으로 이상한 수준은 아닙니다.`;
-  else s = `비슷한 조건의 지역(보통 <b>${lo}~${hi}대</b>)과 비슷한 수준입니다.`;
-  if (e.n === 0 && e.near) s += ` 가장 가까운 보유 지역은 ${esc(R[e.near.id].full)}(약 ${e.near.km}km)입니다.`;
-  // 수직선: 보통 범위(회색 띠), 기대(세로선), 실제(점)
-  const max = Math.max(e.n, hi, e.exp) * 1.15 + 1, P = v => (v / max * 100).toFixed(1) + '%';
-  const dotCol = e.verdict === '과소' ? 'var(--low)' : e.verdict === '과잉' ? 'var(--high)' : '#6b707a';
-  const nline = `<div class="nline">
-    <div class="trk"></div><div class="band" style="left:${P(lo)};width:calc(${P(hi)} - ${P(lo)})"></div>
-    <div class="exp" style="left:${P(e.exp)}"></div><div class="act" style="left:${P(e.n)};background:${dotCol}"></div>
-    <div class="lbl up" style="left:${P(e.n)}">실제 ${e.n}대</div>
-    <div class="lbl" style="left:${P((lo + hi) / 2)}">보통 범위 ${lo}~${hi}대 · 기대 ${fmt(e.exp, 1)}대</div></div>`;
-  // 세 장비 표
-  const rows = EQK.map(x => { const y = r.eq[x], [a, b] = nbRange(y.exp, D.alpha[x]);
-    return `<tr class="row ${x === k ? 'cur' : ''}" data-k="${x}"><td>${esc(EQ[x])}</td><td class="num">${y.n}대</td><td class="num">${fmt(y.exp, 1)}대</td><td class="num muted">${a}~${b}대</td><td><span class="badge b-${y.verdict}">${VLABEL[y.verdict]}</span></td></tr>`; }).join('');
-  // 보완 분석 한 줄 (생활권)
+  if (e.verdict === '과소') s = `비슷한 조건의 지역보다 ${EQ[k]}가 <b>확실히 적습니다.</b>`;
+  else if (e.verdict === '과잉') s = `비슷한 조건의 지역보다 ${EQ[k]}가 <b>확실히 많습니다.</b> 주변 지역 환자까지 받는 거점일 수 있습니다.`;
+  else if (e.n === 0) s = `${EQ[k]}가 한 대도 없지만, 이 정도 규모의 지역에서는 <b>드물지 않은 수준</b>입니다.`;
+  else s = `비슷한 조건의 지역과 <b>비슷한 수준</b>입니다.`;
+  if (e.n === 0 && e.near) s += `<br><span style="font-size:15px;color:var(--sub)">가장 가까운 보유 지역: ${esc(R[e.near.id].full)} (약 ${e.near.km}km)</span>`;
+  // 세 장비 타일
+  const tiles = EQK.map(x => { const y = r.eq[x], [a, b] = nbRange(y.exp, D.alpha[x]);
+    return `<button class="tile t-${y.verdict} ${x === k ? 'cur' : ''}" data-k="${x}"><div class="nm">${esc(EQ[x])}</div>
+      <div class="big num">${y.n}<small>대</small></div><div class="rg">보통 ${a}~${b}대</div><span class="badge b-${y.verdict}">${VLABEL[y.verdict]}</span></button>`; }).join('');
+  // 보완 분석 (생활권)
   const c = C && (C[k].find(x => x.name === r.full));
-  const catchLine = c ? `<div class="sec"><h4>옆 지역까지 보면 <span class="tag">보완 분석</span></h4><div class="catchline">
-      30km 안에서 이용할 수 있는 ${EQ[k]} <b>${fmt(c.c30, 1)}대</b> (주민 수 기준 기대 ${fmt(c.exp, 1)}대) · 주민 진료의 <b>${fmt(c.out, 0)}%</b>를 다른 시군구에서 받음
-      ${c.concern ? '<br><span class="badge b-과소" style="display:inline-block;margin-top:6px">생활권 사각지대</span> 통계 판정으로는 안 보이지만, 생활권으로 보면 접근성이 취약한 곳입니다.' : ''}
-      <br><button data-go="catch">생활권 화면에서 자세히 →</button></div></div>` : '';
+  const catchHtml = c ? `<div class="catchline">
+      30km 안에서 이용할 수 있는 ${EQ[k]}: <b>${fmt(c.c30, 1)}대</b> <span class="muted">(주민 수로 본 기대 ${fmt(c.exp, 1)}대)</span><br>
+      주민 진료의 <b>${fmt(c.out, 0)}%</b>를 다른 시군구에서 받습니다.
+      ${c.concern ? '<div style="margin-top:8px"><span class="badge b-과소">생활권 사각지대</span> 통계 판정으로는 안 보이지만, 생활권으로 보면 접근성이 취약한 곳입니다.</div>' : ''}</div>
+      <button class="linkbtn" data-go="catch">생활권 화면에서 자세히 보기 →</button>` : '<p class="muted">자료 없음</p>';
   // 장비 보유 기관
   const ki = EQK.indexOf(k), inst = (D.institutions[r.id] || []).map((x, i) => [x, i]).sort((a, b) => (b[0][2 + ki] - a[0][2 + ki]) || ((b[0][2] + b[0][3] + b[0][4]) - (a[0][2] + a[0][3] + a[0][4])));
   const nOn = inst.filter(([x]) => x[2 + ki] > 0).length;
-  const instHtml = inst.length ? `<div class="ilist">${inst.map(([x, i]) => `<div class="irow" data-i="${i}"><span>${esc(x[0])}<small>${esc(x[1])}</small></span>
-      <span class="cnt">${EQK.map((q, j) => x[2 + j] ? (j === ki ? `<b>${EQ[q]} ${x[2 + j]}</b>` : `${EQ[q]} ${x[2 + j]}`) : '').filter(Boolean).join(' · ')}</span></div>`).join('')}</div>`
-    : `<p class="muted small" style="margin:0">이 지역에는 CT·MRI·유방촬영을 보유한 의료기관이 없습니다.</p>`;
+  const instHtml = inst.length ? `<div class="ilist">${inst.map(([x, i]) => `<div class="irow" data-i="${i}"><span><i class="dot" style="background:${x[2 + ki] > 0 ? 'var(--accent)' : '#b9b6ad'}"></i>${esc(x[0])}<small>${esc(x[1])}</small></span>
+      <span class="cnt">${EQK.map((q, j) => x[2 + j] ? (j === ki ? `<b>${EQ[q]} ${x[2 + j]}</b>` : `${EQ[q]} ${x[2 + j]}`) : '').filter(Boolean).join('<br>')}</span></div>`).join('')}</div>
+      <p class="hint">● 초록: ${EQ[k]} 보유 · 회색: 다른 장비만 보유. 이름에 마우스를 올리면 지도에서 위치가 강조됩니다.</p>`
+    : `<p class="muted" style="margin:0">이 지역에는 CT·MRI·유방촬영을 보유한 의료기관이 없습니다.</p>`;
   // 비슷한 지역
   const sim = [r.id, ...r.similar].map(id => R[id]);
   const simHtml = sim.map(x => { const y = x.eq[k], w = Math.min(y.ratio / 2, 1) * 100, col = y.verdict === '과소' ? 'var(--low)' : y.verdict === '과잉' ? 'var(--high)' : y.ratio < 1 ? '#d9a99c' : '#a9c0da';
-    return `<div class="simrow ${x.id === r.id ? 'me' : ''}" data-id="${x.id}"><span>${esc(x.name)}</span><span class="bt"><i style="width:${w}%;background:${col}"></i></span><span class="num muted" style="text-align:right">${y.n}/${fmt(y.exp, 1)}대</span></div>`; }).join('');
+    return `<div class="simrow ${x.id === r.id ? 'me' : ''}" data-id="${x.id}"><span>${x.id === r.id ? '▶ ' : ''}${esc(x.name)}</span><span class="bt"><i style="width:${w}%;background:${col}"></i></span><span class="num" style="text-align:right">${y.n}대 <small class="muted">/ ${fmt(y.exp, 1)}</small></span></div>`; }).join('');
+  const fold = (key, title, sub, body) => `<details class="fold" data-f="${key}" ${state.folds[key] ? 'open' : ''}><summary>${title}${sub ? ` <span class="sub">${sub}</span>` : ''}</summary><div class="body">${body}</div></details>`;
 
   box.innerHTML = `
-    <div class="rhead"><h3>${esc(r.full)}</h3><button class="xbtn" id="xbtn" title="전국 보기">✕</button></div>
-    <div class="chips"><span class="chip">${esc(r.type)}</span><span class="chip">인구 ${fmt(r.pop / 1e4, 1)}만명</span><span class="chip">고령인구 ${fmt(r.aged, 1)}%</span><span class="chip">종합병원급 ${r.hosp}곳</span></div>
-    <div class="verdict v-${e.verdict}"><div class="vt">${EQ[k]} · ${VLABEL[e.verdict]}</div><div class="vs">${s}</div>${nline}</div>
-    <table class="eqt"><thead><tr><th>장비</th><th>실제</th><th>기대</th><th>보통 범위</th><th>판정</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="small muted" style="margin:6px 0 0">기대 = 인구·고령화·재정·의료기관 여건이 비슷한 지역이 보통 가진 대수. 줄을 누르면 그 장비로 바뀝니다.</p>
-    <div class="sec"><h4>장비 보유 의료기관 <span class="muted small" style="font-weight:500">${EQ[k]} 보유 ${nOn}곳 / 전체 ${inst.length}곳</span></h4>${instHtml}</div>
-    ${catchLine}
-    <details class="more"><summary>조건이 비슷한 지역과 비교</summary>
-      <p class="small muted" style="margin:6px 0 8px">같은 지역유형 중 인구·고령화·병상·재정·종합병원 수가 가장 비슷한 5곳. 막대 = 실제÷기대 (가운데가 기대 수준). 누르면 그 지역으로 이동합니다.</p>${simHtml}</details>`;
+    <div class="rhead"><h3>${esc(r.full)}</h3><button class="xbtn" id="xbtn" title="전국 지도로">✕</button></div>
+    <div class="rmeta">${esc(r.type)} · 인구 ${fmt(r.pop / 1e4, 1)}만명 · 고령인구 ${fmt(r.aged, 1)}% · 종합병원급 ${r.hosp}곳</div>
+    <div class="verdict v-${e.verdict}">
+      <span class="pill">${EQ[k]} · ${VLABEL[e.verdict]}</span>
+      <div class="vs">${s}</div>
+      <div class="stats">
+        <div class="stat me"><span>이 지역</span><b class="num">${e.n}<small>대</small></b></div>
+        <div class="stat"><span>비슷한 지역은 보통</span><b class="num">${lo}~${hi}<small>대</small></b><em>평균 ${fmt(e.exp, 1)}대</em></div>
+      </div>
+    </div>
+    <div class="sec"><h4>세 장비 한눈에</h4><div class="tiles">${tiles}</div>
+      <p class="hint">'보통'은 인구·고령화·재정·의료기관 여건이 비슷한 지역이 대개 가진 대수입니다. 카드를 누르면 그 장비로 바뀝니다.</p></div>
+    ${fold('inst', '장비 보유 병원', `${EQ[k]} ${nOn}곳 · 전체 ${inst.length}곳`, instHtml)}
+    ${fold('catch', '옆 지역까지 보면', '<span class="tag">보완 분석</span>', catchHtml)}
+    ${fold('sim', '조건이 비슷한 지역과 비교', '5곳', `<p class="hint" style="margin:0 0 8px">막대 = 실제 ÷ 평균 기대. 가운데 선이 기대 수준이고, 왼쪽(빨강)일수록 적습니다. 누르면 그 지역으로 이동합니다.</p>${simHtml}`)}`;
   $('#xbtn').onclick = () => nav('region', null);
-  box.querySelectorAll('tr.row').forEach(t => t.onclick = () => { state.eq = t.dataset.k; renderSeg(); renderPage(); });
+  box.querySelectorAll('.tile').forEach(t => t.onclick = () => { state.eq = t.dataset.k; renderSeg(); renderPage(); });
+  box.querySelectorAll('details.fold').forEach(d => d.ontoggle = () => state.folds[d.dataset.f] = d.open);
   box.querySelectorAll('.irow').forEach(t => { t.onmouseenter = () => hiInst(t.dataset.i, true); t.onmouseleave = () => hiInst(t.dataset.i, false); });
   box.querySelectorAll('.simrow:not(.me)').forEach(t => t.onclick = () => nav('region', t.dataset.id));
   box.querySelectorAll('[data-go]').forEach(b => b.onclick = () => nav(b.dataset.go));
