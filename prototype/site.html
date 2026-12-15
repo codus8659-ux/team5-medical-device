@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 지역 영상진단장비, 충분한가?</title>
+<!--
+  일반인용 웹사이트 (탭으로 나눈 화면). 연구용 한 페이지 버전은 index.html.
+  데이터: data.js (05_build_prototype_data.py), catchment.js (08_build_prototype_catchment.py)
+  화면 주소: #/region  #/under  #/results  #/catch  #/method  (뒤로 가기·링크 공유 가능)
+-->
+<style>
+:root{
+  --bg:#f4f3ef; --card:#fff; --ink:#1b1d22; --sub:#5f6570; --faint:#8b909a; --line:#e4e2db;
+  --low:#c4472f; --low-bg:#fbe9e4; --high:#2f6fb0; --high-bg:#e5eef8; --mid-bg:#eeeeeb;
+  --accent:#1f6f6a; --accent-bg:#e3f0ee;
+  --radius:16px; --shadow:0 1px 2px rgba(20,20,30,.04),0 6px 20px rgba(20,20,30,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit}
+
+/* 상단: 제목 + 장비 선택 + 탭 */
+.top{position:sticky;top:0;z-index:10;background:rgba(244,243,239,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1280px;margin:0 auto;padding:14px 28px 0}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand h1{font-size:19px;margin:0;letter-spacing:-.02em;cursor:pointer}
+.brand h1 span{color:var(--sub);font-weight:500;font-size:14px;margin-left:8px}
+.seg{display:inline-flex;background:#e7e5de;border-radius:12px;padding:3px}
+.seg button{border:0;background:transparent;padding:6px 16px;border-radius:9px;font-weight:600;color:var(--sub);cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.seg-wrap{display:flex;align-items:center;gap:10px}
+.seg-wrap small{color:var(--faint);font-size:12px}
+nav.tabs{display:flex;gap:4px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{border:0;background:none;padding:10px 14px 12px;font-weight:600;color:var(--sub);cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;display:flex;align-items:center;gap:7px}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button[aria-current=page]{color:var(--ink);border-bottom-color:var(--accent)}
+nav.tabs .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--mid-bg);font-size:11px;color:var(--sub)}
+nav.tabs button[aria-current=page] .n{background:var(--accent);color:#fff}
+nav.tabs .tag{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-bg);padding:1px 7px;border-radius:99px}
+
+/* 화면 */
+main{max-width:1280px;margin:0 auto;padding:28px 28px 60px}
+.page{display:none;animation:fade .25s ease}
+.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hero{margin:4px 0 22px}
+.hero .eyebrow{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.02em}
+.hero h2{font-size:30px;line-height:1.3;margin:4px 0 8px;letter-spacing:-.03em}
+.hero p{margin:0;color:var(--sub);max-width:760px;font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow)}
+.card h3{font-size:17px;margin:0 0 10px;letter-spacing:-.01em}
+.muted{color:var(--sub)}
+.small{font-size:13px}
+
+/* 다음 단계에서 채울 자리 */
+.todo{border:1.5px dashed #cfccc3;background:repeating-linear-gradient(-45deg,#fbfaf7,#fbfaf7 12px,#f7f6f2 12px,#f7f6f2 24px);border-radius:var(--radius);padding:22px 24px;color:var(--sub)}
+.todo b{color:var(--ink)}
+.todo ul{margin:8px 0 0;padding-left:20px}
+.todo li{margin:3px 0}
+
+/* 다음 화면으로 */
+.next{display:flex;justify-content:space-between;gap:12px;margin-top:28px;flex-wrap:wrap}
+.next button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 16px;cursor:pointer;text-align:left;min-width:220px;box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
+.next button:hover{transform:translateY(-1px);border-color:var(--ink)}
+.next small{display:block;color:var(--faint);font-size:12px}
+.next b{font-size:15px}
+.next .r{text-align:right;margin-left:auto}
+
+footer{max-width:1280px;margin:0 auto;padding:0 28px 40px;color:var(--faint);font-size:12px}
+
+@media(max-width:720px){
+  .top-in{padding:12px 16px 0} main{padding:20px 16px 48px} footer{padding:0 16px 32px}
+  .hero h2{font-size:24px} .brand h1 span{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-in">
+    <div class="brand">
+      <h1 id="home">우리 지역 영상진단장비, 충분한가?<span>전국 226개 시군구 · CT·MRI·유방촬영</span></h1>
+      <div class="seg-wrap"><small>장비</small><div class="seg" id="seg" role="group" aria-label="장비 선택"></div></div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="화면"></nav>
+  </div>
+</div>
+
+<main>
+  <section class="page" id="p-region">
+    <div class="hero"><div class="eyebrow" data-eq></div>
+      <h2>우리 지역 장비는 충분한가요?</h2>
+      <p>지도에서 지역을 누르거나 이름을 검색하면, 그 지역의 실제 장비 대수와 '비슷한 조건의 지역이 보통 가진 대수'를 비교해 보여 줍니다.</p></div>
+    <div class="todo"><b>2단계에서 채웁니다</b>
+      <ul><li>왼쪽: 전국 지도, 지역 검색</li><li>오른쪽: 선택한 지역 카드 — CT·MRI·유방촬영의 실제 대수·기대 대수·판정을 한 표로</li>
+        <li>지역 카드 안: 장비 보유 기관, '자세히 보기'(비슷한 지역 비교), 맨 아래 보완 분석 한 줄</li></ul></div>
+  </section>
+
+  <section class="page" id="p-under">
+    <div class="hero"><div class="eyebrow" data-eq></div>
+      <h2>비슷한 조건에 비해 장비가 적은 곳은 어디인가요?</h2>
+      <p>인구 규모·고령화·재정·의료기관 여건이 비슷한 지역과 비교해, 장비가 통계적으로 확실히 적은 지역입니다.</p></div>
+    <div class="todo"><b>4단계에서 채웁니다</b>
+      <ul><li>기대보다 적은 지역 목록 (누르면 '우리 지역' 화면에서 그 지역이 열림)</li><li>기대보다 많은 지역 (참고)</li></ul></div>
+  </section>
+
+  <section class="page" id="p-results">
+    <div class="hero"><div class="eyebrow">연구 결과</div>
+      <h2>무엇을 알아냈나요?</h2>
+      <p>네 가지 가설을 검정한 결과와 핵심 결과를 정리했습니다.</p></div>
+    <div class="todo"><b>5단계에서 채웁니다</b>
+      <ul><li>핵심 결과 3줄</li><li>가설 H1~H4 카드 4장 (누르면 자세한 수치가 펼쳐짐)</li></ul></div>
+  </section>
+
+  <section class="page" id="p-catch">
+    <div class="hero"><div class="eyebrow">보완 분석</div>
+      <h2>옆 지역 병원까지 함께 보면 어떤가요?</h2>
+      <p>본 분석은 시군구 경계 안의 장비만 셉니다. 주민이 30km 안에서 이용할 수 있는 장비로 다시 보면, 통계 판정으로는 보이지 않던 취약 지역이 드러납니다.</p></div>
+    <div class="todo"><b>6단계에서 채웁니다</b>
+      <ul><li>생활권(30km)으로 다시 본 판정 지도</li><li>판정이 바뀐 지역, 생활권 사각지대(관심 지역) 19곳</li></ul></div>
+  </section>
+
+  <section class="page" id="p-method">
+    <div class="hero"><div class="eyebrow">연구 방법</div>
+      <h2>어떻게 계산했나요?</h2>
+      <p>기대 대수를 계산한 방법, 사용한 자료, 모형이 얼마나 잘 맞는지, 이 분석의 한계를 정리했습니다.</p></div>
+    <div class="todo"><b>7단계에서 채웁니다</b>
+      <ul><li>기대 대수란? (두 가지 모형)</li><li>자료 출처</li><li>모형 성능</li><li>한계</li></ul></div>
+  </section>
+
+  <div class="next" id="next"></div>
+</main>
+
+<footer id="foot"></footer>
+
+<script src="data.js"></script>
+<script src="catchment.js"></script>
+<script>
+const D = window.APP_DATA;
+const C = window.CATCH_DATA || null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = (v, d = 0) => v == null ? '–' : Number(v).toLocaleString('ko-KR', {minimumFractionDigits: d, maximumFractionDigits: d});
+
+// 화면 목록 (순서 = 연구 흐름: 본 결과 → 보완 분석 → 방법)
+const PAGES = [
+  {id: 'region',  label: '우리 지역'},
+  {id: 'under',   label: '부족한 지역'},
+  {id: 'results', label: '연구 결과'},
+  {id: 'catch',   label: '생활권', tag: '보완 분석'},
+  {id: 'method',  label: '연구 방법'},
+];
+const EQK = ['ct', 'mri', 'mammo'];
+const EQ = D.equip;
+const state = {page: 'region', eq: 'ct'};
+
+// ---------------------------------------------------------------- 장비 선택
+function renderSeg() {
+  $('#seg').innerHTML = EQK.map(k => `<button data-k="${k}" aria-pressed="${k === state.eq}">${esc(EQ[k])}</button>`).join('');
+  $('#seg').querySelectorAll('button').forEach(b => b.onclick = () => { state.eq = b.dataset.k; renderSeg(); renderPage(); });
+  document.querySelectorAll('[data-eq]').forEach(e => e.textContent = `${EQ[state.eq]} 기준`);
+}
+
+// ---------------------------------------------------------------- 탭과 화면 전환 (주소 #/화면)
+function renderTabs() {
+  $('#tabs').innerHTML = PAGES.map((p, i) => `<button data-p="${p.id}" ${p.id === state.page ? 'aria-current="page"' : ''}>
+    <span class="n">${i + 1}</span>${esc(p.label)}${p.tag ? ` <span class="tag">${esc(p.tag)}</span>` : ''}</button>`).join('');
+  $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.p));
+}
+function go(page) {
+  const h = '#/' + page;
+  if (location.hash !== h) location.hash = h; else route();
+}
+function route() {
+  const id = (location.hash.match(/^#\/([a-z]+)/) || [])[1];
+  state.page = PAGES.some(p => p.id === id) ? id : 'region';
+  document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + state.page));
+  renderTabs(); renderNext(); renderPage();
+  window.scrollTo({top: 0});
+}
+function renderNext() {
+  const i = PAGES.findIndex(p => p.id === state.page), prev = PAGES[i - 1], next = PAGES[i + 1];
+  $('#next').innerHTML = (prev ? `<button data-p="${prev.id}"><small>← 이전</small><b>${esc(prev.label)}</b></button>` : '<span></span>') +
+    (next ? `<button class="r" data-p="${next.id}"><small>다음 →</small><b>${esc(next.label)}</b></button>` : '');
+  $('#next').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.p));
+}
+// 화면별 그리기 (2~7단계에서 채움)
+function renderPage() {}
+
+// ---------------------------------------------------------------- 시작
+$('#home').onclick = () => go('region');
+window.addEventListener('hashchange', route);
+$('#foot').innerHTML = `자료: 건강보험심사평가원 의료장비 상세 현황(2025.12), KOSIS 요양기관·인구·의료인력 통계, 지방재정 재정자립도. 세종·제주 제외, 일반구는 소속 시로 합산 · 분석 대상 ${fmt(D.regions.length)}개 시군구
+  · <a href="index.html" style="color:inherit">연구용 한 페이지 버전</a>`;
+renderSeg(); route();
+</script>
+</body>
+</html>
