@@ -3,24 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>우리동네 검사길 — CT·MRI·유방촬영 어디서 받을까</title>
+<title>MediScanMap — CT·MRI·유방촬영 어디서 받을까</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* 병원 바닥의 색깔 안내선(웨이파인딩)에서 따온 디자인: 장비마다 고유한 색 줄이 길을 안내한다 */
 :root{
-  --paper:#f4f7f8; --card:#ffffff; --ink:#17262d; --sub:#566871; --line:#d8e0e3;
-  --ct:#0e7c86; --mri:#4b4fa8; --mammo:#b8456e;
+  --paper:#fafafa; --soft:#f2f5f6; --card:#ffffff; --ink:#17262d; --sub:#566871; --line:#dfe4e6;
+  --ct:#2D6A4F; --mri:#F6ECA9; --mammo:#6082B6;
+  --ct-d:#2D6A4F; --mri-d:#9a8420; --mammo-d:#4f72a6;
+  --ct-on:#ffffff; --mri-on:#17262d; --mammo-on:#ffffff;
   --alert:#e57b7b; --low:#f4b183; --none:#f7e1a0; --ok:#dfe6e8; --hub:#9fcfe0;
-  --eq:var(--ct);
+  --eq:var(--ct); --eqd:var(--ct-d); --eqon:var(--ct-on);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit}
-:focus-visible{outline:3px solid var(--eq);outline-offset:2px;border-radius:6px}
+:focus-visible{outline:3px solid var(--eqd);outline-offset:2px;border-radius:6px}
 .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
 .num{font-variant-numeric:tabular-nums}
 
@@ -32,7 +34,7 @@ header.top .wrap{display:flex;align-items:center;gap:20px;height:60px}
 .brand i b{width:6px;height:22px;border-radius:3px;display:block}
 nav.tabs{margin-left:auto;display:flex;gap:4px}
 nav.tabs a{padding:8px 14px;border-radius:8px;text-decoration:none;color:var(--sub);font-weight:500}
-nav.tabs a[aria-current="page"]{background:var(--paper);color:var(--ink)}
+nav.tabs a[aria-current="page"]{background:var(--soft);color:var(--ink)}
 
 /* 시작 화면 */
 .hero{padding:56px 0 24px}
@@ -47,15 +49,22 @@ nav.tabs a[aria-current="page"]{background:var(--paper);color:var(--ink)}
 .eqbtn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--c)}
 .eqbtn b{display:block;font-size:22px;letter-spacing:-.02em}
 .eqbtn span{color:var(--sub);font-size:14px}
-.eqbtn[aria-pressed="true"]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
-.eqbtn[aria-pressed="true"] b::after{content:"선택됨";font-size:12px;font-weight:500;color:#fff;background:var(--c);border-radius:20px;padding:2px 9px;margin-left:10px;vertical-align:4px}
+.eqbtn[aria-pressed="true"]{border-color:var(--cd);box-shadow:inset 0 0 0 1px var(--cd)}
+.eqbtn[aria-pressed="true"] b::after{content:"선택됨";font-size:12px;font-weight:500;color:var(--con);background:var(--c);box-shadow:inset 0 0 0 1px var(--cd);border-radius:20px;padding:2px 9px;margin-left:10px;vertical-align:4px}
 .search{position:relative;max-width:560px}
+.pick2{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;max-width:560px}
+.pick2 label{display:grid;gap:6px}
+.pick2 label span{font-size:14px;color:var(--sub);font-weight:500}
+.pick2 select{width:100%;font:inherit;font-size:18px;padding:14px 44px 14px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23566871' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center;appearance:none;-webkit-appearance:none;color:var(--ink);cursor:pointer}
+.pick2 select:focus{outline:none;border-color:var(--eqd)}
+.pick2 select:disabled{color:var(--sub);cursor:not-allowed;background-color:var(--soft)}
+@media (max-width:560px){.pick2{grid-template-columns:1fr}}
 .search input{width:100%;font:inherit;font-size:19px;padding:16px 18px;border:2px solid var(--line);border-radius:14px;background:var(--card)}
-.search input:focus{outline:none;border-color:var(--eq)}
+.search input:focus{outline:none;border-color:var(--eqd)}
 .sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(23,38,45,.12);overflow:hidden;z-index:10}
 .sugg button{display:flex;justify-content:space-between;width:100%;text-align:left;padding:12px 18px;border:0;background:none;border-bottom:1px solid var(--line)}
 .sugg button:last-child{border-bottom:0}
-.sugg button:hover,.sugg button.on{background:var(--paper)}
+.sugg button:hover,.sugg button.on{background:var(--soft)}
 .sugg small{color:var(--sub)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
 .chips > span{color:var(--sub);font-size:14px;margin-right:4px}
@@ -67,7 +76,7 @@ nav.tabs a[aria-current="page"]{background:var(--paper);color:var(--ink)}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .crumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:20px 0 0}
 .crumbs .eqmini{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:5px 14px;font-size:14px;font-weight:500}
-.crumbs .eqmini[aria-pressed="true"]{background:var(--eq);border-color:var(--eq);color:#fff}
+.crumbs .eqmini[aria-pressed="true"]{background:var(--eq);border-color:var(--eqd);color:var(--eqon)}
 .crumbs .change{margin-left:auto;border:0;background:none;color:var(--sub);text-decoration:underline;text-underline-offset:3px}
 .answer{padding:22px 0 8px}
 .answer .where{color:var(--sub);font-size:17px;margin:0}
@@ -81,29 +90,29 @@ nav.tabs a[aria-current="page"]{background:var(--paper);color:var(--ink)}
 .panel .note{color:var(--sub);font-size:13px;margin:10px 0 0}
 .cmp{display:grid;grid-template-columns:auto 1fr auto;gap:10px 12px;align-items:center}
 .cmp .lab{font-size:14px;color:var(--sub)}
-.cmp .bar{height:18px;border-radius:0 9px 9px 0;background:var(--eq)}
+.cmp .bar{height:18px;border-radius:0 9px 9px 0;background:var(--eq);box-shadow:inset 0 0 0 1px var(--eqd)}
 .cmp .bar.ref{background:repeating-linear-gradient(135deg,#b9c5ca 0 6px,#d3dbde 6px 12px)}
 .cmp b{font-size:20px}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
-.facts div{background:var(--paper);border-radius:10px;padding:10px 14px}
+.facts div{background:var(--soft);border-radius:10px;padding:10px 14px}
 .facts b{font-size:20px;display:block}
 .facts span{font-size:13px;color:var(--sub)}
 .hosp{list-style:none;margin:0;padding:0}
 .hosp li{display:grid;grid-template-columns:28px 1fr auto;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
 .hosp li:first-child{border-top:0;padding-top:2px}
-.hosp .pin{width:26px;height:26px;border-radius:50% 50% 50% 4px;background:var(--eq);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
-.hosp .pin.out{background:#fff;color:var(--eq);border:2px solid var(--eq)}
+.hosp .pin{width:26px;height:26px;border-radius:50% 50% 50% 4px;background:var(--eq);color:var(--eqon);box-shadow:inset 0 0 0 1.5px var(--eqd);font-size:13px;font-weight:700;display:grid;place-items:center}
+.hosp .pin.out{background:#fff;color:var(--eqd);border:2px solid var(--eqd);box-shadow:none}
 .hosp .nm{font-weight:700}
 .hosp .meta{font-size:13px;color:var(--sub)}
 .hosp a.tel{white-space:nowrap;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;font-weight:500}
-.hosp a.tel:hover{border-color:var(--eq);color:var(--eq)}
+.hosp a.tel:hover{border-color:var(--eqd);color:var(--eqd)}
 .more{margin-top:10px;border:1px dashed var(--line);background:none;border-radius:10px;width:100%;padding:8px;color:var(--sub)}
 .minimap svg{width:100%;height:auto;display:block;border-radius:10px;background:#eaf0f2}
 .minimap path{fill:#fff;stroke:#c9d3d7;stroke-width:.6;vector-effect:non-scaling-stroke}
-.minimap path.me{fill:color-mix(in srgb,var(--eq) 18%,#fff);stroke:var(--eq);stroke-width:2.2}
-.minimap circle{fill:var(--eq);stroke:#fff;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.minimap path.me{fill:color-mix(in srgb,var(--eq) 18%,#fff);stroke:var(--eqd);stroke-width:2.2}
+.minimap circle{fill:var(--eq);stroke:var(--eqd);stroke-width:1.2;vector-effect:non-scaling-stroke}
 .minimap circle.dim{fill:color-mix(in srgb,var(--eq) 35%,#fff)}
-.minimap text{font-size:11px;font-weight:700;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.minimap text{font-size:11px;font-weight:700;fill:var(--eqon);text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .wide{margin-top:20px}
 .hhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .hhead h3{margin:0}
@@ -112,28 +121,30 @@ nav.tabs a[aria-current="page"]{background:var(--paper);color:var(--ink)}
 .hospwrap{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start}
 .lmap{height:480px;border-radius:12px;border:1px solid var(--line);background:#eaf0f2;z-index:0}
 .lmap.minimap{height:auto;border:0}
-.lmap.leaflet-container{background:#f4f7f8}
+.lmap.leaflet-container{background:var(--paper)}
 .leaflet-tooltip.rlabel{background:none;border:0;box-shadow:none;padding:0;font:500 11px "IBM Plex Sans KR",sans-serif;color:#41545c;text-shadow:0 0 3px #fff,0 0 3px #fff;display:none}
-.leaflet-tooltip.rlabel::before{display:none}`n.leaflet-tooltip.rlabel.me{font-weight:700;font-size:13px;color:var(--ink)}`n.leaflet-tooltip.rlabel.dark{color:#fff;text-shadow:0 0 3px rgba(0,0,0,.45)}
+.leaflet-tooltip.rlabel::before{display:none}
+.leaflet-tooltip.rlabel.me{font-weight:700;font-size:13px;color:var(--ink)}
+.leaflet-tooltip.rlabel.dark{color:#fff;text-shadow:0 0 3px rgba(0,0,0,.45)}
 .lmap.labels .leaflet-tooltip.rlabel{display:block}
 .lmap .leaflet-tooltip:not(.rlabel){font:13px "IBM Plex Sans KR",sans-serif}
 #hosp{max-height:530px;overflow:auto;padding-right:6px}
 #hosp li{cursor:pointer;border-radius:8px}
-#hosp li:hover,#hosp li.on{background:var(--paper)}
+#hosp li:hover,#hosp li.on{background:var(--soft)}
 #hospPanel.big{position:fixed;inset:12px;z-index:40;margin:0;overflow:auto;box-shadow:0 20px 60px rgba(23,38,45,.35)}
 #hospPanel.big .lmap{height:calc(100vh - 190px)}
 #hospPanel.big #hosp{max-height:calc(100vh - 140px)}
 .npin{width:28px;height:28px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--eq);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);display:grid;place-items:center}
-.npin b{transform:rotate(45deg);color:#fff;font:700 12px "IBM Plex Sans KR",sans-serif}
-.npin.out{background:#fff;border-color:var(--eq)}
-.npin.out b{color:var(--eq)}
+.npin b{transform:rotate(45deg);color:var(--eqon);font:700 12px "IBM Plex Sans KR",sans-serif}
+.npin.out{background:#fff;border-color:var(--eqd)}
+.npin.out b{color:var(--eqd)}
 .npin.on{outline:3px solid var(--ink);outline-offset:1px}
 .leaflet-popup-content{font:14px/1.5 "IBM Plex Sans KR",sans-serif;margin:12px 14px}
 .leaflet-popup-content b{font-size:15px}
-.leaflet-popup-content a{color:var(--eq);font-weight:700}
+.leaflet-popup-content a{color:var(--eqd);font-weight:700}
 @media (max-width:820px){.hospwrap{grid-template-columns:1fr}.lmap{height:360px}#hosp{max-height:none}}
 .life{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
-.life div{border-left:4px solid var(--eq);padding:2px 0 2px 12px}
+.life div{border-left:4px solid var(--eqd);padding:2px 0 2px 12px}
 .life b{font-size:22px;display:block}
 .life span{font-size:14px;color:var(--sub)}
 .next{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 10px}
@@ -173,7 +184,7 @@ footer a{font-weight:500}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="#"><i><b style="background:var(--ct)"></b><b style="background:var(--mri)"></b><b style="background:var(--mammo)"></b></i>우리동네 검사길<span style="font-weight:400;color:var(--sub);font-size:14px">CT·MRI·유방촬영</span></a>
+  <a class="brand" href="#"><i><b style="background:var(--ct)"></b><b style="background:var(--mri)"></b><b style="background:var(--mammo)"></b></i>MediScanMap<span style="font-weight:400;color:var(--sub);font-size:14px">CT·MRI·유방촬영</span></a>
   <nav class="tabs"><a href="#" id="navHome">동네 찾기</a><a href="#map" id="navMap">전국 지도</a></nav>
 </div></header>
 
@@ -266,11 +277,11 @@ function route() {
   document.body.style.overflow = '';
   window.scrollTo(0, 0);
 }
-function setEqColor() { document.documentElement.style.setProperty('--eq', EQCOLOR[state.eq || 'ct']); }
+function setEqColor() { const k = state.eq || 'ct', s = document.documentElement.style; s.setProperty('--eq', `var(--${k})`); s.setProperty('--eqd', `var(--${k}-d)`); s.setProperty('--eqon', `var(--${k}-on)`); }
 
 // ---------------------------------------------------------------- 1) 시작 화면: 검사 고르기 → 동네 고르기
+const SIDOS = [...new Set(D.regions.map(r => r.full.split(' ')[0]))];
 function renderHome() {
-  const picks = [['전남 해남군'], ['경북 청송군'], ['광주 광산구'], ['서울 종로구'], ['강원 인제군']].map(([f]) => BYFULL[f]).filter(Boolean);
   $('#app').innerHTML = `<div class="wrap">
     <section class="hero">
       <h1>우리 동네에서 CT·MRI·유방촬영, 받을 수 있을까요?</h1>
@@ -278,17 +289,27 @@ function renderHome() {
     </section>
     <section class="step">
       <h2><span class="no">1</span>어떤 검사가 궁금하세요?</h2>
-      <div class="eqpick">${EQK.map(k => `<button class="eqbtn" style="--c:${EQCOLOR[k]}" data-k="${k}" aria-pressed="${state.eq === k}"><b>${EQ[k]}</b><span>${EQINFO[k]}</span></button>`).join('')}</div>
+      <div class="eqpick">${EQK.map(k => `<button class="eqbtn" style="--c:var(--${k});--cd:var(--${k}-d);--con:var(--${k}-on)" data-k="${k}" aria-pressed="${state.eq === k}"><b>${EQ[k]}</b><span>${EQINFO[k]}</span></button>`).join('')}</div>
     </section>
     <section class="step ${state.eq ? '' : 'dim'}" id="step2">
       <h2><span class="no">2</span>어느 동네에 사세요?</h2>
-      <div class="search"><input id="q" type="search" autocomplete="off" placeholder="시·군·구 이름 (예: 해남, 강남구, 청송군)" aria-label="시군구 검색" ${state.eq ? '' : 'tabindex="-1"'}><div class="sugg" id="sugg" hidden></div></div>
-      <div class="chips"><span>예시</span>${picks.map(r => `<button class="chip" data-id="${r.id}">${esc(r.full)}</button>`).join('')}</div>
+      <div class="pick2">
+        <label><span>시·도</span><select id="selSido" ${state.eq ? '' : 'tabindex="-1"'}><option value="">시·도를 고르세요</option>${SIDOS.map(s => `<option>${s}</option>`).join('')}</select></label>
+        <label><span>시·군·구</span><select id="selSgg" disabled><option value="">먼저 시·도를 고르세요</option></select></label>
+      </div>
     </section>
   </div>`;
-  document.querySelectorAll('.eqbtn').forEach(b => b.onclick = () => { history.replaceState(null, '', '#' + b.dataset.k); state.eq = b.dataset.k; setEqColor(); renderHome(); $('#q').focus(); });
-  document.querySelectorAll('.chip').forEach(b => b.onclick = () => go(`${state.eq}/${b.dataset.id}`));
-  bindSearch($('#q'), $('#sugg'), id => go(`${state.eq}/${id}`));
+  document.querySelectorAll('.eqbtn').forEach(b => b.onclick = () => { history.replaceState(null, '', '#' + b.dataset.k); state.eq = b.dataset.k; setEqColor(); renderHome(); $('#selSido').focus(); });
+  const sido = $('#selSido'), sgg = $('#selSgg');
+  sido.onchange = () => {
+    const list = D.regions.filter(r => r.full.split(' ')[0] === sido.value).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+    sgg.innerHTML = sido.value
+      ? `<option value="">시·군·구를 고르세요</option>` + list.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('')
+      : `<option value="">먼저 시·도를 고르세요</option>`;
+    sgg.disabled = !sido.value;
+    if (sido.value) sgg.focus();
+  };
+  sgg.onchange = () => { if (sgg.value && state.eq) go(`${state.eq}/${sgg.value}`); };
 }
 function bindSearch(input, box, pick) {
   let hits = [], on = 0;
@@ -408,12 +429,12 @@ function drawHospMap(r, k, all) {
   map.on('zoomend', syncLabels);
   map.on('click focus', () => map.scrollWheelZoom.enable());
   box.addEventListener('mouseleave', () => map.scrollWheelZoom.disable());
-  const col = getComputedStyle(document.documentElement).getPropertyValue('--eq').trim() || '#0e7c86';
-  const area = L.polygon(LLCACHE[r.id], {color: col, weight: 3.5, fill: false, interactive: false}).addTo(map);
+  const cs = getComputedStyle(document.documentElement), col = cs.getPropertyValue('--eq').trim() || '#2D6A4F', cold = cs.getPropertyValue('--eqd').trim() || col;
+  const area = L.polygon(LLCACHE[r.id], {color: cold, weight: 3.5, fill: false, interactive: false}).addTo(map);
   // 그 밖의 보유 병원 (연한 점)
   const rend = L.canvas({padding: .5});
   HOSP.filter(h => h.n[k] > 0 && h.x != null && !all.includes(h)).forEach(h => {
-    L.circleMarker(toLL(h.x, h.y), {renderer: rend, radius: 4, color: '#fff', weight: 1, fillColor: col, fillOpacity: .45})
+    L.circleMarker(toLL(h.x, h.y), {renderer: rend, radius: 4, color: cold, weight: 1, fillColor: col, fillOpacity: .6})
       .bindPopup(popupOf(h, k)).addTo(map);
   });
   const marks = all.map((h, i) => {
@@ -457,7 +478,7 @@ function drawMini(r, k, list, all, sel) {
   $(sel).innerHTML = `<svg viewBox="${vb.join(' ')}" role="img" aria-label="${esc(r.full)} 주변 ${EQ[k]} 병원 위치">
     ${Object.entries(D.map.paths).filter(([id]) => inView(id)).map(([id, d]) => `<path d="${d}" class="${id === r.id ? 'me' : ''}"/>`).join('')}
     ${others.map(h => `<circle class="dim" cx="${h.x}" cy="${h.y}" r="${3 * u}"><title>${esc(h.name)}</title></circle>`).join('')}
-    ${pts.map(h => `<circle cx="${h.x}" cy="${h.y}" r="${9 * u}" style="${h.rid !== r.id ? 'fill:#fff;stroke:var(--eq);stroke-width:2' : ''}"><title>${esc(h.name)}</title></circle><text x="${h.x}" y="${h.y}" style="font-size:${11 * u}px;${h.rid !== r.id ? 'fill:var(--eq)' : ''}">${all.indexOf(h) + 1}</text>`).reverse().join('')}
+    ${pts.map(h => `<circle cx="${h.x}" cy="${h.y}" r="${9 * u}" style="${h.rid !== r.id ? 'fill:#fff;stroke:var(--eqd);stroke-width:2' : ''}"><title>${esc(h.name)}</title></circle><text x="${h.x}" y="${h.y}" style="font-size:${11 * u}px;${h.rid !== r.id ? 'fill:var(--eqd)' : ''}">${all.indexOf(h) + 1}</text>`).reverse().join('')}
   </svg>`;
 }
 
