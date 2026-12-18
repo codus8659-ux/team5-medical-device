@@ -83,6 +83,57 @@ def similar_regions(m):
 
 
 # ---------------------------------------------------------------- 보유 기관
+def fill_location_by_name(wide):
+    """요양기호로 위치를 못 찾은 기관을, 이미 받아 둔 병원정보서비스 목록(07 캐시)에서
+    '기관명 + 시도 + 시군구'가 같은 곳으로 한 번 더 찾아 주소·전화·좌표를 채운다.
+    (이전·종별 변경 등으로 요양기호가 바뀐 기관 대응. 후보가 여럿이면 종별까지 같은 곳만,
+     그래도 2곳 이상이면 채우지 않음)"""
+    cache = os.path.join(ROOT, "pdata", "api_cache", "getHospBasisList")
+    if not os.path.isdir(cache):
+        return
+
+    def items(o):
+        if isinstance(o, dict):
+            if "yadmNm" in o:
+                yield o
+            for v in o.values():
+                yield from items(v)
+        elif isinstance(o, list):
+            for v in o:
+                yield from items(v)
+
+    by_name = {}
+    for f in os.listdir(cache):
+        if not f.endswith(".json"):
+            continue
+        try:
+            d = json.load(open(os.path.join(cache, f), encoding="utf-8"))
+        except Exception:
+            continue
+        for it in items(d):
+            if it.get("addr") and it.get("XPos"):
+                by_name.setdefault(it["yadmNm"].replace(" ", ""), {})[it.get("ykiho")] = it
+
+    def sidos(tok):   # 주소 첫 단어 → 시도 약칭 후보 (예: 서울특별시 → {서울})
+        return {bm.SIDO_SHORT[tok]} if tok in bm.SIDO_SHORT else {s for s in set(bm.SIDO_SHORT.values()) if s in tok}
+
+    def kind(c):      # 병원정보서비스 종별명(상급종합) → 장비 자료 종별명(상급종합병원)
+        return "상급종합병원" if c == "상급종합" else c
+
+    n = 0
+    for i, r in wide[wide["경도"] == ""].iterrows():
+        cands = [it for it in by_name.get(r["요양기관명"].replace(" ", ""), {}).values()
+                 if r["시도"] in sidos(it["addr"].split()[0])
+                 and r["시군구"] in it["addr"].split()[1:3]]
+        if len(cands) > 1:   # 같은 지역에 같은 이름이 여럿이면 종별까지 같은 곳만
+            cands = [it for it in cands if kind(it.get("clCdNm", "")) == r["요양종별"]]
+        if len(cands) == 1:
+            it = cands[0]
+            wide.loc[i, ["주소", "전화번호", "경도", "위도"]] = [it["addr"], it.get("telno") or "", str(it["XPos"]), str(it["YPos"])]
+            n += 1
+    print(f"  기관 위치 이름으로 추가 연결: {n}곳 → 합계 {int((wide['경도'] != '').sum())}/{len(wide)}곳")
+
+
 def load_institutions(m):
     zpath = os.path.join(ROOT, "pdata", bm.F_EQUIP_DETAIL)
     with zipfile.ZipFile(zpath) as z:
@@ -117,6 +168,7 @@ def load_institutions(m):
         loc = loc.drop(columns=["요양기관명", "요양종별"]).drop_duplicates("암호화된 요양기호")
         wide = wide.merge(loc, how="left", on="암호화된 요양기호").fillna("")
         print(f"  기관 위치 연결: {int((wide.get('경도', '') != '').sum())}/{len(wide)}곳")
+        fill_location_by_name(wide)
     for c in ["응급실_주간", "응급실_야간", "진료시간_평일", "진료시간_토요일", "평일야간진료", "주소", "전화번호", "경도", "위도"]:
         if c not in wide:
             wide[c] = ""

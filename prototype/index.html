@@ -268,6 +268,7 @@ window.addEventListener('hashchange', route);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('#hospPanel.big')) $('#bigBtn').click(); });
 function route() {
   if (LMAP) { LMAP.stop(); LMAP.remove(); LMAP = null; }   // 이전 화면의 지도 정리
+  if ($('#tip')) $('#tip').style.display = 'none';          // 전국 지도에서 남은 안내 상자 숨기기
   const h = location.hash.slice(1).split('/');
   $('#navHome').removeAttribute('aria-current'); $('#navMap').removeAttribute('aria-current');
   if (h[0] === 'map') { state.eq = EQ[h[1]] ? h[1] : (state.eq || 'ct'); setEqColor(); $('#navMap').setAttribute('aria-current', 'page'); renderMapView(); }
