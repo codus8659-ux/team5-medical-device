@@ -31,6 +31,11 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 .venv\Scripts\python.exe src\07_fetch_hospital_location.py   # (선택) API로 장비 보유 기관 주소·전화·좌표 → pdata/기관위치_주소.csv
 .venv\Scripts\python.exe src\05_build_prototype_data.py      # 본문 데이터 → prototype/data.js (02·04 결과 사용)
 .venv\Scripts\python.exe src\08_build_prototype_catchment.py # 보완 분석 챕터 데이터 → prototype/catchment.js (03b 결과 사용)
+
+# 6) 소논문 그림·추가 검정 (02·04 결과 사용)
+.venv\Scripts\python.exe src\10_paper_figures.py          # 3장 그래프 → outputs/figures/fig3_1~6.html (PNG는 브라우저로 저장)
+.venv\Scripts\python.exe src\11_paper_map_figures.py      # 과소·과잉 지도·깔때기 그림 → outputs/figures/fig3_7·8.html (01b 경계 필요)
+.venv\Scripts\python.exe src\12_h3_population_contrast.py # H3 인구 효과의 유형 간 직접 비교(Wald) → 화면 출력
 ```
 
 | 단계 | 필요한 앞 단계 | 원자료 (pdata/) |
@@ -112,3 +117,13 @@ GitHub에 올린 뒤에는 `https://htmlpreview.github.io/?` 뒤에 파일의 Gi
 선택 입력 (파일을 넣으면 자동 반영)
 - `pdata/추가변수_시군구.csv`: `시도, 시군구, 병상수, 면적_km2, 인구감소지역(0/1)` 중 일부
 - `pdata/geo/sigungu_226.geojson`: `01b`가 만드는 시군구 경계 → 대시보드에 잔차 지도 추가
+
+## 문서 (`docs/`)
+
+| 파일 | 내용 |
+|---|---|
+| `소논문_23쪽.docx` | 소논문 (서론~결론, 23쪽). 3장 그림은 `outputs/figures/fig3_7.png` |
+| `발표자료_15분.pptx` | 발표 자료 22장 (본 발표 15분 + 시연 5분), 장마다 슬라이드 노트에 대본과 시간 |
+| `포스터_A1_네이비.pptx`, `포스터_A1_그린.pptx` | A1 포스터 (색만 다른 두 안) |
+| `보고서_반영_메모.md` | 분석 결과를 보고서에 옮길 때의 숫자·문장 메모 |
+| `한계와_보완.md` | 생활권 분석의 한계와 해석 |
