@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MediScanMap — CT·MRI·유방촬영 어디서 받을까</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 병원 바닥의 색깔 안내선(웨이파인딩)에서 따온 디자인: 장비마다 고유한 색 줄이 길을 안내한다 */
+:root{
+  --paper:#fafafa; --soft:#f2f5f6; --card:#ffffff; --ink:#17262d; --sub:#566871; --line:#dfe4e6;
+  --ct:#2D6A4F; --mri:#F6ECA9; --mammo:#6082B6;
+  --ct-d:#2D6A4F; --mri-d:#9a8420; --mammo-d:#4f72a6;
+  --ct-on:#ffffff; --mri-on:#17262d; --mammo-on:#ffffff;
+  --alert:#e57b7b; --low:#f4b183; --none:#f7e1a0; --ok:#dfe6e8; --hub:#9fcfe0;
+  --eq:var(--ct); --eqd:var(--ct-d); --eqon:var(--ct-on);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--eqd);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.num{font-variant-numeric:tabular-nums}
+
+/* 머리 */
+header.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header.top .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;text-decoration:none;letter-spacing:-.01em}
+.brand i{display:flex;gap:3px}
+.brand i b{width:6px;height:22px;border-radius:3px;display:block}
+nav.tabs{margin-left:auto;display:flex;gap:4px}
+nav.tabs a{padding:8px 14px;border-radius:8px;text-decoration:none;color:var(--sub);font-weight:500}
+nav.tabs a[aria-current="page"]{background:var(--soft);color:var(--ink)}
+
+/* 시작 화면 */
+.hero{padding:56px 0 24px}
+.hero h1{font-size:clamp(30px,4.6vw,46px);line-height:1.25;letter-spacing:-.03em;margin:0 0 12px;font-weight:700;max-width:18em}
+.hero p{color:var(--sub);margin:0;max-width:40em}
+.step{margin-top:40px}
+.step h2{font-size:20px;margin:0 0 14px;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
+.step h2 .no{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;display:grid;place-items:center;flex:none}
+.step.dim{opacity:.45;pointer-events:none}
+.eqpick{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.eqbtn{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px 20px 18px 26px;position:relative;overflow:hidden;transition:border-color .15s}
+.eqbtn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--c)}
+.eqbtn b{display:block;font-size:22px;letter-spacing:-.02em}
+.eqbtn span{color:var(--sub);font-size:14px}
+.eqbtn[aria-pressed="true"]{border-color:var(--cd);box-shadow:inset 0 0 0 1px var(--cd)}
+.eqbtn[aria-pressed="true"] b::after{content:"선택됨";font-size:12px;font-weight:500;color:var(--con);background:var(--c);box-shadow:inset 0 0 0 1px var(--cd);border-radius:20px;padding:2px 9px;margin-left:10px;vertical-align:4px}
+.search{position:relative;max-width:560px}
+.pick2{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;max-width:560px}
+.pick2 label{display:grid;gap:6px}
+.pick2 label span{font-size:14px;color:var(--sub);font-weight:500}
+.pick2 select{width:100%;font:inherit;font-size:18px;padding:14px 44px 14px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23566871' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center;appearance:none;-webkit-appearance:none;color:var(--ink);cursor:pointer}
+.pick2 select:focus{outline:none;border-color:var(--eqd)}
+.pick2 select:disabled{color:var(--sub);cursor:not-allowed;background-color:var(--soft)}
+@media (max-width:560px){.pick2{grid-template-columns:1fr}}
+.search input{width:100%;font:inherit;font-size:19px;padding:16px 18px;border:2px solid var(--line);border-radius:14px;background:var(--card)}
+.search input:focus{outline:none;border-color:var(--eqd)}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(23,38,45,.12);overflow:hidden;z-index:10}
+.sugg button{display:flex;justify-content:space-between;width:100%;text-align:left;padding:12px 18px;border:0;background:none;border-bottom:1px solid var(--line)}
+.sugg button:last-child{border-bottom:0}
+.sugg button:hover,.sugg button.on{background:var(--soft)}
+.sugg small{color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.chips > span{color:var(--sub);font-size:14px;margin-right:4px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 14px;font-size:14px}
+.chip:hover{border-color:var(--ink)}
+
+/* 결과 화면 */
+.stripe{height:10px;background:var(--eq);transform-origin:left;animation:grow .6s ease-out}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.crumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:20px 0 0}
+.crumbs .eqmini{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:5px 14px;font-size:14px;font-weight:500}
+.crumbs .eqmini[aria-pressed="true"]{background:var(--eq);border-color:var(--eqd);color:var(--eqon)}
+.crumbs .change{margin-left:auto;border:0;background:none;color:var(--sub);text-decoration:underline;text-underline-offset:3px}
+.answer{padding:22px 0 8px}
+.answer .where{color:var(--sub);font-size:17px;margin:0}
+.answer h1{font-size:clamp(28px,4.2vw,42px);letter-spacing:-.03em;line-height:1.25;margin:6px 0 14px}
+.status{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);background:var(--s);border-radius:24px;padding:6px 16px 6px 8px;font-size:16px}
+.status i{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.6);display:grid;place-items:center;font-style:normal;font-size:14px}
+.answer p.say{font-size:18px;max-width:38em;margin:14px 0 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:26px;align-items:stretch}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.panel h3{margin:0 0 12px;font-size:18px;letter-spacing:-.01em}
+.panel .note{color:var(--sub);font-size:13px;margin:10px 0 0}
+.cmp{display:grid;grid-template-columns:auto 1fr auto;gap:10px 12px;align-items:center}
+.cmp .lab{font-size:14px;color:var(--sub)}
+.cmp .bar{height:18px;border-radius:0 9px 9px 0;background:var(--eq);box-shadow:inset 0 0 0 1px var(--eqd)}
+.cmp .bar.ref{background:repeating-linear-gradient(135deg,#b9c5ca 0 6px,#d3dbde 6px 12px)}
+.cmp b{font-size:20px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.facts div{background:var(--soft);border-radius:10px;padding:10px 14px}
+.facts b{font-size:20px;display:block}
+.facts span{font-size:13px;color:var(--sub)}
+.hosp{list-style:none;margin:0;padding:0}
+.hosp li{display:grid;grid-template-columns:28px 1fr auto;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.hosp li:first-child{border-top:0;padding-top:2px}
+.hosp .pin{width:26px;height:26px;border-radius:50% 50% 50% 4px;background:var(--eq);color:var(--eqon);box-shadow:inset 0 0 0 1.5px var(--eqd);font-size:13px;font-weight:700;display:grid;place-items:center}
+.hosp .pin.out{background:#fff;color:var(--eqd);border:2px solid var(--eqd);box-shadow:none}
+.hosp .nm{font-weight:700}
+.hosp .meta{font-size:13px;color:var(--sub)}
+.hosp a.tel{white-space:nowrap;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;font-weight:500}
+.hosp a.tel:hover{border-color:var(--eqd);color:var(--eqd)}
+.more{margin-top:10px;border:1px dashed var(--line);background:none;border-radius:10px;width:100%;padding:8px;color:var(--sub)}
+.minimap svg{width:100%;height:auto;display:block;border-radius:10px;background:#eaf0f2}
+.minimap path{fill:#fff;stroke:#c9d3d7;stroke-width:.6;vector-effect:non-scaling-stroke}
+.minimap path.me{fill:color-mix(in srgb,var(--eq) 18%,#fff);stroke:var(--eqd);stroke-width:2.2}
+.minimap circle{fill:var(--eq);stroke:var(--eqd);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.minimap circle.dim{fill:color-mix(in srgb,var(--eq) 35%,#fff)}
+.minimap text{font-size:11px;font-weight:700;fill:var(--eqon);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.wide{margin-top:20px}
+.hhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.hhead h3{margin:0}
+.hhead .cnt{font-size:14px;font-weight:400;color:var(--sub);margin-left:8px}
+.btn.small{padding:7px 12px;font-size:14px;font-weight:500}
+.hospwrap{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start}
+.lmap{height:480px;border-radius:12px;border:1px solid var(--line);background:#eaf0f2;z-index:0}
+.lmap.minimap{height:auto;border:0}
+.lmap.leaflet-container{background:var(--paper)}
+.leaflet-tooltip.rlabel{background:none;border:0;box-shadow:none;padding:0;font:500 11px "IBM Plex Sans KR",sans-serif;color:#41545c;text-shadow:0 0 3px #fff,0 0 3px #fff;display:none}
+.leaflet-tooltip.rlabel::before{display:none}
+.leaflet-tooltip.rlabel.me{font-weight:700;font-size:13px;color:var(--ink)}
+.leaflet-tooltip.rlabel.dark{color:#fff;text-shadow:0 0 3px rgba(0,0,0,.45)}
+.lmap.labels .leaflet-tooltip.rlabel{display:block}
+.lmap .leaflet-tooltip:not(.rlabel){font:13px "IBM Plex Sans KR",sans-serif}
+#hosp{max-height:530px;overflow:auto;padding-right:6px}
+#hosp li{cursor:pointer;border-radius:8px}
+#hosp li:hover,#hosp li.on{background:var(--soft)}
+#hospPanel.big{position:fixed;inset:12px;z-index:40;margin:0;overflow:auto;box-shadow:0 20px 60px rgba(23,38,45,.35)}
+#hospPanel.big .lmap{height:calc(100vh - 190px)}
+#hospPanel.big #hosp{max-height:calc(100vh - 140px)}
+.npin{width:28px;height:28px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--eq);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);display:grid;place-items:center}
+.npin b{transform:rotate(45deg);color:var(--eqon);font:700 12px "IBM Plex Sans KR",sans-serif}
+.npin.out{background:#fff;border-color:var(--eqd)}
+.npin.out b{color:var(--eqd)}
+.npin.on{outline:3px solid var(--ink);outline-offset:1px}
+.leaflet-popup-content{font:14px/1.5 "IBM Plex Sans KR",sans-serif;margin:12px 14px}
+.leaflet-popup-content b{font-size:15px}
+.leaflet-popup-content a{color:var(--eqd);font-weight:700}
+@media (max-width:820px){.hospwrap{grid-template-columns:1fr}.lmap{height:360px}#hosp{max-height:none}}
+.life{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.life div{border-left:4px solid var(--eqd);padding:2px 0 2px 12px}
+.life b{font-size:22px;display:block}
+.life span{font-size:14px;color:var(--sub)}
+.next{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 10px}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;background:var(--ink);color:#fff;text-decoration:none}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+
+/* 전국 지도 */
+.mapview{padding-top:34px;padding-bottom:10px}
+.mapview h1{font-size:clamp(26px,3.6vw,36px);letter-spacing:-.03em;margin:0 0 6px}
+.mapview .lead{color:var(--sub);margin:0 0 18px}
+.maplay{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.bigmap svg{width:100%;height:auto;display:block}
+.bigmap path{stroke:#fff;stroke-width:.5;cursor:pointer;transition:opacity .15s}
+.bigmap path:hover{stroke:var(--ink);stroke-width:1.5}
+.bigmap.filtering path:not(.hit){opacity:.18}
+.legend{display:flex;flex-direction:column;gap:6px}
+.legend button{display:grid;grid-template-columns:18px 1fr auto;gap:10px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.legend button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.legend i{width:16px;height:16px;border-radius:4px;background:var(--s)}
+.legend small{display:block;color:var(--sub);font-size:12px;line-height:1.4}
+.legend b{font-size:18px}
+.reglist{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;padding:6px 10px;border-radius:8px;display:none;z-index:50}
+
+footer{margin-top:50px;border-top:1px solid var(--line);padding:22px 0 40px;color:var(--sub);font-size:13px}
+footer a{font-weight:500}
+[hidden]{display:none !important}
+
+@media (max-width:820px){
+  .eqpick,.grid2,.maplay,.life{grid-template-columns:1fr}
+  nav.tabs a{padding:8px 10px}
+  .brand span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}html{scroll-behavior:auto}}
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><i><b style="background:var(--ct)"></b><b style="background:var(--mri)"></b><b style="background:var(--mammo)"></b></i>MediScanMap<span style="font-weight:400;color:var(--sub);font-size:14px">CT·MRI·유방촬영</span></a>
+  <nav class="tabs"><a href="#" id="navHome">동네 찾기</a><a href="#map" id="navMap">전국 지도</a></nav>
+</div></header>
+
+<main id="app"></main>
+
+<footer><div class="wrap">
+  <p>장비가 '적다·많다'는 인구, 고령화, 병원 여건이 비슷한 다른 시군구와 비교한 결과예요. 적정 보유 기준을 뜻하지는 않아요. 병원의 장비 보유 여부는 2025년 12월 기준이라 지금과 다를 수 있으니, 방문 전에 전화로 확인하세요.</p>
+  <p>자료: 건강보험심사평가원 의료장비 상세 현황(2025.12)과 병원정보서비스, KOSIS 요양기관·인구·의료인력 통계, 지방재정 재정자립도, 국민건강보험공단 지역별 의료이용 통계연보(2025). 세종·제주 제외.
+  <br><a href="analysis.html">연구용 자세한 분석 화면 보기</a></p>
+</div></footer>
+<div class="tip" id="tip"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data.js"></script>
+<script src="catchment.js"></script>
+<script>
+const D = window.APP_DATA, EQ = D.equip, EQK = Object.keys(EQ);
+const R = Object.fromEntries(D.regions.map(r => [r.id, r]));
+const BYFULL = Object.fromEntries(D.regions.map(r => [r.full, r]));
+const CATCH = window.CATCH_DATA ? Object.fromEntries(EQK.map(k => [k, Object.fromEntries(CATCH_DATA[k].map(c => [c.name, c]))])) : null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = (v, d = 0) => v == null ? '–' : Number(v).toLocaleString('ko-KR', {minimumFractionDigits: d, maximumFractionDigits: d});
+function jo(w, p) { const ch = w.charCodeAt(w.length - 1), has = ch >= 0xAC00 && ch <= 0xD7A3 && (ch - 0xAC00) % 28 > 0; return w + ({'가': has ? '이' : '가', '는': has ? '은' : '는', '를': has ? '을' : '를', '예요': has ? '이에요' : '예요'})[p]; }
+const EQINFO = {
+  ct: 'X선으로 몸의 단면을 찍어요. 뇌출혈·골절·장기 검사에 많이 써요.',
+  mri: '자석과 전파로 뇌·척추·관절을 정밀하게 찍어요.',
+  mammo: '유방암 검진에 쓰는 X선 촬영이에요.',
+};
+const EQCOLOR = {ct: 'var(--ct)', mri: 'var(--mri)', mammo: 'var(--mammo)'};
+
+// ---------------------------------------------------------------- 지도 좌표 준비
+const BOX = {}, CEN = {};
+for (const [id, d] of Object.entries(D.map.paths)) {
+  const n = d.match(/-?\d+(?:\.\d+)?/g).map(Number);
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (let i = 0; i + 1 < n.length; i += 2) { x0 = Math.min(x0, n[i]); x1 = Math.max(x1, n[i]); y0 = Math.min(y0, n[i + 1]); y1 = Math.max(y1, n[i + 1]); }
+  BOX[id] = [x0, y0, x1, y1]; CEN[id] = [(x0 + x1) / 2, (y0 + y1) / 2];
+}
+// 지도 1칸이 몇 km인지: '가장 가까운 보유 지역' 거리(km)와 지도상 거리로 맞춤
+const KM = (() => {
+  const a = [];
+  D.regions.forEach(r => EQK.forEach(k => { const n = r.eq[k].near; if (n && CEN[n.id]) { const d = Math.hypot(CEN[r.id][0] - CEN[n.id][0], CEN[r.id][1] - CEN[n.id][1]); if (d > 0) a.push(n.km / d); } }));
+  a.sort((x, y) => x - y); return a[a.length >> 1] || 1;
+})();
+// 모든 장비 보유 기관 (지역 id 포함)
+const HOSP = [];
+for (const [rid, list] of Object.entries(D.institutions)) list.forEach(x => HOSP.push({rid, name: x[0], type: x[1], n: {ct: x[2], mri: x[3], mammo: x[4]}, addr: x[9], tel: x[10], x: x[11], y: x[12]}));
+const TYPERANK = t => ({'상급종합병원': 0, '종합병원': 1, '병원': 2}[t] ?? 3);
+
+// ---------------------------------------------------------------- 판정을 쉬운 말로
+const STATUS = {
+  alert: {label: '이용하기 어려워요', icon: '!', color: 'var(--alert)'},
+  low:   {label: '비슷한 지역보다 적어요', icon: '▼', color: 'var(--low)'},
+  none:  {label: '우리 동네엔 없어요', icon: '○', color: 'var(--none)'},
+  ok:    {label: '비슷한 지역만큼 있어요', icon: '✓', color: 'var(--ok)'},
+  hub:   {label: '넉넉해요', icon: '▲', color: 'var(--hub)'},
+};
+function statusOf(r, k) {
+  const e = r.eq[k], c = CATCH && CATCH[k][r.full];
+  if (c && c.concern) return 'alert';
+  if (e.verdict === '과소') return 'low';
+  if (e.n === 0) return 'none';
+  if (e.verdict === '과잉') return 'hub';
+  return 'ok';
+}
+function sayOf(r, k, s) {
+  const e = r.eq[k], nm = EQ[k], c = CATCH && CATCH[k][r.full];
+  const exp = e.exp < 1 ? '1대 미만' : `${fmt(e.exp, 0)}대쯤`;
+  if (s === 'alert') return `${jo(r.name, '는')} 주변 30km까지 넓혀 봐도 주민 수에 비해 ${jo(nm, '가')} 적고, 다른 지역 큰 병원까지도 멀어요. 지원이 먼저 필요한 곳으로 분류했어요.` + (e.n === 0 && e.near ? ` 가장 가까운 보유 지역은 약 ${e.near.km}km 떨어진 ${esc(jo(R[e.near.id].full, '예요'))}.` : '');
+  if (s === 'low') return `인구와 병원 여건이 비슷한 다른 지역에는 보통 ${exp} 있는데, ${jo(r.name, '는')} ${e.n}대예요.`;
+  if (s === 'none') return `${r.name}에는 ${nm} 장비가 없어요.${e.near ? ` 가장 가까운 보유 지역은 약 ${e.near.km}km 떨어진 ${esc(jo(R[e.near.id].full, '예요'))}.` : ''} 인구 규모를 생각하면 비슷한 지역도 보통 ${exp} 있어서, 통계로 보면 드문 일은 아니에요.`;
+  if (s === 'hub') return `비슷한 지역에는 보통 ${exp} 있는데 ${jo(r.name, '는')} ${e.n}대예요. 주변 지역 환자도 찾아오는 큰 병원이 있는 곳일 가능성이 커요.`;
+  return `비슷한 지역에는 보통 ${exp} 있고, ${jo(r.name, '는')} ${e.n}대예요.`;
+}
+
+// ---------------------------------------------------------------- 화면 전환 (주소 #ct/46820 형식이라 새로고침해도 유지)
+let state = {eq: null, id: null};
+function go(hash) { if (location.hash === '#' + hash) route(); else location.hash = hash; }
+window.addEventListener('hashchange', route);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('#hospPanel.big')) $('#bigBtn').click(); });
+function route() {
+  if (LMAP) { LMAP.stop(); LMAP.remove(); LMAP = null; }   // 이전 화면의 지도 정리
+  if ($('#tip')) $('#tip').style.display = 'none';          // 전국 지도에서 남은 안내 상자 숨기기
+  const h = location.hash.slice(1).split('/');
+  $('#navHome').removeAttribute('aria-current'); $('#navMap').removeAttribute('aria-current');
+  if (h[0] === 'map') { state.eq = EQ[h[1]] ? h[1] : (state.eq || 'ct'); setEqColor(); $('#navMap').setAttribute('aria-current', 'page'); renderMapView(); }
+  else if (EQ[h[0]] && R[h[1]]) { state.eq = h[0]; state.id = h[1]; setEqColor(); $('#navHome').setAttribute('aria-current', 'page'); renderResult(); }
+  else { if (EQ[h[0]]) state.eq = h[0]; setEqColor(); $('#navHome').setAttribute('aria-current', 'page'); renderHome(); }
+  $('#navMap').href = '#map/' + (state.eq || 'ct');
+  document.body.style.overflow = '';
+  window.scrollTo(0, 0);
+}
+function setEqColor() { const k = state.eq || 'ct', s = document.documentElement.style; s.setProperty('--eq', `var(--${k})`); s.setProperty('--eqd', `var(--${k}-d)`); s.setProperty('--eqon', `var(--${k}-on)`); }
+
+// ---------------------------------------------------------------- 1) 시작 화면: 검사 고르기 → 동네 고르기
+const SIDOS = [...new Set(D.regions.map(r => r.full.split(' ')[0]))];
+function renderHome() {
+  $('#app').innerHTML = `<div class="wrap">
+    <section class="hero">
+      <h1>우리 동네에서 CT·MRI·유방촬영, 받을 수 있을까요?</h1>
+      <p>검사 종류와 사는 곳을 고르면, 동네에 장비가 충분한지와 검사할 수 있는 병원을 알려드려요.</p>
+    </section>
+    <section class="step">
+      <h2><span class="no">1</span>어떤 검사가 궁금하세요?</h2>
+      <div class="eqpick">${EQK.map(k => `<button class="eqbtn" style="--c:var(--${k});--cd:var(--${k}-d);--con:var(--${k}-on)" data-k="${k}" aria-pressed="${state.eq === k}"><b>${EQ[k]}</b><span>${EQINFO[k]}</span></button>`).join('')}</div>
+    </section>
+    <section class="step ${state.eq ? '' : 'dim'}" id="step2">
+      <h2><span class="no">2</span>어느 동네에 사세요?</h2>
+      <div class="pick2">
+        <label><span>시·도</span><select id="selSido" ${state.eq ? '' : 'tabindex="-1"'}><option value="">시·도를 고르세요</option>${SIDOS.map(s => `<option>${s}</option>`).join('')}</select></label>
+        <label><span>시·군·구</span><select id="selSgg" disabled><option value="">먼저 시·도를 고르세요</option></select></label>
+      </div>
+    </section>
+  </div>`;
+  document.querySelectorAll('.eqbtn').forEach(b => b.onclick = () => { history.replaceState(null, '', '#' + b.dataset.k); state.eq = b.dataset.k; setEqColor(); renderHome(); $('#selSido').focus(); });
+  const sido = $('#selSido'), sgg = $('#selSgg');
+  sido.onchange = () => {
+    const list = D.regions.filter(r => r.full.split(' ')[0] === sido.value).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+    sgg.innerHTML = sido.value
+      ? `<option value="">시·군·구를 고르세요</option>` + list.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('')
+      : `<option value="">먼저 시·도를 고르세요</option>`;
+    sgg.disabled = !sido.value;
+    if (sido.value) sgg.focus();
+  };
+  sgg.onchange = () => { if (sgg.value && state.eq) go(`${state.eq}/${sgg.value}`); };
+}
+function bindSearch(input, box, pick) {
+  let hits = [], on = 0;
+  const draw = () => {
+    const q = input.value.trim().replace(/\s+/g, '');
+    hits = q ? D.regions.filter(r => r.full.replace(/\s/g, '').includes(q) || r.name.startsWith(q)).slice(0, 8) : [];
+    on = 0; box.hidden = !hits.length;
+    box.innerHTML = hits.map((r, i) => `<button data-id="${r.id}" class="${i === on ? 'on' : ''}">${esc(r.full)}<small>${esc(r.type)}</small></button>`).join('');
+    box.querySelectorAll('button').forEach(b => b.onmousedown = e => { e.preventDefault(); pick(b.dataset.id); });
+  };
+  input.oninput = draw;
+  input.onkeydown = e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (!hits.length) return; e.preventDefault(); on = (on + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length; box.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === on)); }
+    if (e.key === 'Enter' && hits[on]) pick(hits[on].id);
+    if (e.key === 'Escape') box.hidden = true;
+  };
+  input.onblur = () => setTimeout(() => box.hidden = true, 120);
+}
+
+// ---------------------------------------------------------------- 2) 결과 화면
+function nearbyHosp(r, k) {
+  const [cx, cy] = CEN[r.id];
+  const dist = h => h.x == null ? null : Math.hypot(h.x - cx, h.y - cy) * KM;
+  const inside = HOSP.filter(h => h.rid === r.id && h.n[k] > 0).sort((a, b) => TYPERANK(a.type) - TYPERANK(b.type) || b.n[k] - a.n[k]);
+  const outside = HOSP.filter(h => h.rid !== r.id && h.n[k] > 0 && h.x != null).map(h => ({...h, km: dist(h)})).sort((a, b) => a.km - b.km);
+  const need = inside.length >= 5 ? 0 : Math.max(3, 5 - inside.length);
+  return {inside, outside: outside.slice(0, need)};
+}
+function renderResult() {
+  const r = R[state.id], k = state.eq, e = r.eq[k], s = statusOf(r, k), S = STATUS[s];
+  const c = CATCH && CATCH[k][r.full];
+  const {inside, outside} = nearbyHosp(r, k), all = [...inside, ...outside];
+  const nat = D.summary.national[k];
+  const max = Math.max(e.n, e.exp, 1);
+  $('#app').innerHTML = `<div class="stripe"></div><div class="wrap">
+    <div class="crumbs">${EQK.map(x => `<button class="eqmini" data-k="${x}" aria-pressed="${x === k}">${EQ[x]}</button>`).join('')}
+      <button class="change" id="change">다른 동네 찾기</button></div>
+    <section class="answer">
+      <p class="where">${esc(r.full)} · 인구 ${fmt(r.pop / 1e4, 1)}만 명</p>
+      <h1>${esc(r.name)}의 ${EQ[k]} 장비는 ${e.n}대예요</h1>
+      <span class="status" style="--s:${S.color}"><i>${S.icon}</i>${S.label}</span>
+      <p class="say">${sayOf(r, k, s)}</p>
+    </section>
+    <div class="grid2">
+        <div class="panel">
+          <h3>비슷한 지역과 비교</h3>
+          <div class="cmp">
+            <span class="lab">우리 동네</span><div class="bar" style="width:${Math.max(e.n / max * 100, 1.5)}%"></div><b class="num">${e.n}대</b>
+            <span class="lab">비슷한 지역 평균</span><div class="bar ref" style="width:${e.exp / max * 100}%"></div><b class="num">${fmt(e.exp, 1)}대</b>
+          </div>
+          <div class="facts">
+            <div><b class="num">${fmt(e.per100k, 1)}대</b><span>인구 10만 명당 (전국 ${fmt(nat, 1)}대)</span></div>
+            <div><b class="num">${fmt(r.aged, 1)}%</b><span>65세 이상 인구 비율</span></div>
+          </div>
+          <p class="note">'비슷한 지역'은 인구, 고령화, 재정, 병원·병상 여건이 비슷한 시군구를 뜻해요.</p>
+        </div>
+        ${c ? `<div class="panel"><h3>주변 30km까지 넓혀 보면</h3>
+          <div class="life">
+            <div><b class="num">${fmt(c.c30, 1)}대</b><span>주민 몫으로 이용할 수 있는 장비 (보통 ${fmt(c.exp, 1)}대)</span></div>
+            <div><b class="num">${fmt(c.out, 0)}%</b><span>주민 진료비 중 다른 시군구 병원에서 쓴 비율</span></div>
+            <div><b class="num">${fmt(c.hub, 0)}km</b><span>다른 지역 종합병원급 병원까지 거리</span></div>
+          </div>
+          <p class="note">실제 생활에서는 이웃 시군구 병원도 이용하니까, 30km 안의 장비를 주민 수에 맞게 나눠 계산했어요(직선거리 기준).</p></div>` : ''}
+    </div>
+    <section class="panel wide" id="hospPanel">
+      <div class="hhead"><h3>${EQ[k]} 검사할 수 있는 병원 <span class="cnt">${r.name} ${inside.length}곳${outside.length ? ` · 가까운 다른 지역 ${outside.length}곳` : ''}</span></h3>
+        ${all.length ? `<button class="btn ghost small" id="bigBtn" aria-pressed="false">지도 크게 보기</button>` : ''}</div>
+      ${all.length ? `<div class="hospwrap">
+        <div><div class="lmap" id="lmap" aria-label="${esc(r.full)} 주변 ${EQ[k]} 병원 지도"></div>
+          <p class="note" id="mapHint">지도를 한 번 누르면 마우스 휠로 확대·축소할 수 있어요. 끌어서 옮기고, 번호를 누르면 병원 정보가 떠요. 지역 색은 전국 지도와 같고, 연한 점은 그 밖의 ${EQ[k]} 보유 병원이에요.</p></div>
+        <ul class="hosp" id="hosp"></ul>
+      </div>` : '<p>장비를 가진 병원 정보를 찾지 못했어요.</p>'}
+      <p class="note">채운 번호는 ${r.name} 안, 테두리만 있는 번호는 가까운 다른 지역 병원이에요. 장비 보유는 2025년 12월 기준이라 방문 전 전화로 확인하세요.</p>
+    </section>
+    <div class="next"><button class="btn" id="toMap">전국 지도에서 보기</button><button class="btn ghost" id="again">다른 동네 찾기</button></div>
+  </div>`;
+  document.querySelectorAll('.eqmini').forEach(b => b.onclick = () => go(`${b.dataset.k}/${r.id}`));
+  $('#change').onclick = $('#again').onclick = () => go(k);
+  $('#toMap').onclick = () => go('map/' + k);
+  if (!all.length) return;
+  const drawList = () => {
+    $('#hosp').innerHTML = all.map((h, i) => { const no = i + 1, out = h.rid !== r.id; return `<li data-i="${i}" tabindex="0">
+      <span class="pin ${out ? 'out' : ''}">${no}</span>
+      <div><div class="nm">${esc(h.name)}</div><div class="meta">${esc(h.type)} · ${EQ[k]} ${h.n[k]}대${out ? ` · ${esc(R[h.rid].full)}, 약 ${fmt(h.km, 0)}km` : ''}</div>${h.addr ? `<div class="meta">${esc(h.addr)}</div>` : ''}</div>
+      ${h.tel ? `<a class="tel" href="tel:${esc(h.tel.replace(/[^\d]/g, ''))}">${esc(h.tel)}</a>` : '<span></span>'}</li>`; }).join('');
+  };
+  drawList();
+  drawHospMap(r, k, all);
+}
+// 지도 좌표 → 위도·경도 (05_build_prototype_data.py의 투영을 거꾸로 계산)
+const PROJ = {x0: 100.81143777549339, y0: -38.61695, s: 170.22212731526437, c: 0.8090169943749475};
+const toLL = (x, y) => [-(y / PROJ.s + PROJ.y0), (x / PROJ.s + PROJ.x0) / PROJ.c];
+function pathToLL(d) {
+  return d.split('M').filter(Boolean).map(seg => { const n = seg.replace(/Z/g, '').match(/-?\d+(?:\.\d+)?/g).map(Number), ring = []; for (let i = 0; i + 1 < n.length; i += 2) ring.push(toLL(n[i], n[i + 1])); return ring; });
+}
+let LMAP = null; const LLCACHE = {};
+const FILL = {alert: '#e57b7b', low: '#f4b183', none: '#f7e1a0', ok: '#dde4e7', hub: '#9fcfe0'};   // 파스텔
+function drawHospMap(r, k, all) {
+  const box = $('#lmap');
+  if (!window.L) {   // 인터넷이 안 되면 예전 그림 지도로 대신 보여줌
+    box.classList.add('minimap'); $('#mapHint').textContent = '인터넷 연결이 없어 간단한 지도로 보여드려요.';
+    drawMini(r, k, all.filter(h => h.x != null), all, '#lmap'); return;
+  }
+  if (LMAP) { LMAP.remove(); LMAP = null; }
+  const map = LMAP = L.map(box, {scrollWheelZoom: false, zoomSnap: .5, minZoom: 6, maxZoom: 13, attributionControl: false});
+  // 배경: 전국 지도와 같은 시군구 색칠 지도 (외부 지도 그림 없이)
+  const rend0 = L.canvas({padding: .5});
+  for (const [id, d] of Object.entries(D.map.paths)) {
+    if (!LLCACHE[id]) LLCACHE[id] = pathToLL(d);
+    const reg = R[id], st = statusOf(reg, k);
+    L.polygon(LLCACHE[id], {renderer: rend0, color: '#fff', weight: 1, fillColor: FILL[st], fillOpacity: 1})
+      .bindTooltip(`<b>${esc(reg.full)}</b> · ${EQ[k]} ${reg.eq[k].n}대 · ${STATUS[st].label}`, {sticky: true})
+      .on('click', () => { if (id !== r.id) go(`${k}/${id}`); }).addTo(map);
+    L.tooltip({permanent: true, direction: 'center', className: 'rlabel' + (id === r.id ? ' me' : ''), interactive: false}).setLatLng(toLL(...CEN[id])).setContent(esc(reg.name)).addTo(map);
+  }
+  const syncLabels = () => box.classList.toggle('labels', map.getZoom() >= 9);
+  map.on('zoomend', syncLabels);
+  map.on('click focus', () => map.scrollWheelZoom.enable());
+  box.addEventListener('mouseleave', () => map.scrollWheelZoom.disable());
+  const cs = getComputedStyle(document.documentElement), col = cs.getPropertyValue('--eq').trim() || '#2D6A4F', cold = cs.getPropertyValue('--eqd').trim() || col;
+  const area = L.polygon(LLCACHE[r.id], {color: cold, weight: 3.5, fill: false, interactive: false}).addTo(map);
+  // 그 밖의 보유 병원 (연한 점)
+  const rend = L.canvas({padding: .5});
+  HOSP.filter(h => h.n[k] > 0 && h.x != null && !all.includes(h)).forEach(h => {
+    L.circleMarker(toLL(h.x, h.y), {renderer: rend, radius: 4, color: cold, weight: 1, fillColor: col, fillOpacity: .6})
+      .bindPopup(popupOf(h, k)).addTo(map);
+  });
+  const marks = all.map((h, i) => {
+    if (h.x == null) return null;
+    const out = h.rid !== r.id;
+    const m = L.marker(toLL(h.x, h.y), {icon: L.divIcon({className: '', html: `<div class="npin ${out ? 'out' : ''}"><b>${i + 1}</b></div>`, iconSize: [28, 28], iconAnchor: [14, 30], popupAnchor: [0, -28]}), zIndexOffset: 1000 - i, title: h.name});
+    m.bindPopup(popupOf(h, k, out ? r : null)).addTo(map);
+    m.on('click', () => markList(i));
+    return m;
+  });
+  const pts = marks.filter(Boolean).map(m => m.getLatLng());
+  map.fitBounds(L.latLngBounds([...pts, ...area.getLatLngs().flat(2)]).pad(.15)); syncLabels();
+  const markList = i => document.querySelectorAll('#hosp li').forEach(li => li.classList.toggle('on', +li.dataset.i === i));
+  document.querySelectorAll('#hosp li').forEach(li => {
+    const open = () => { const m = marks[+li.dataset.i]; if (!m) return; markList(+li.dataset.i); map.flyTo(m.getLatLng(), Math.max(map.getZoom(), 11), {duration: .6}); m.openPopup(); };
+    li.onclick = e => { if (!e.target.closest('a')) open(); };
+    li.onkeydown = e => { if (e.key === 'Enter') open(); };
+  });
+  const big = $('#bigBtn');
+  big.onclick = () => {
+    const on = !$('#hospPanel').classList.contains('big');
+    $('#hospPanel').classList.toggle('big', on); big.setAttribute('aria-pressed', on); big.textContent = on ? '작게 보기' : '지도 크게 보기';
+    document.body.style.overflow = on ? 'hidden' : '';
+    setTimeout(() => { if (LMAP !== map) return; map.invalidateSize(); if (on) map.scrollWheelZoom.enable(); }, 50);
+  };
+}
+function popupOf(h, k, from) {
+  const km = from ? Math.hypot(h.x - CEN[from.id][0], h.y - CEN[from.id][1]) * KM : null;
+  return `<b>${esc(h.name)}</b><br>${esc(h.type)} · ${EQ[k]} ${h.n[k]}대${km ? ` · ${esc(R[h.rid].full)}, 약 ${fmt(km, 0)}km` : ` · ${esc(R[h.rid].full)}`}` +
+    (h.addr ? `<br><span style="color:#566871">${esc(h.addr)}</span>` : '') + (h.tel ? `<br><a href="tel:${esc(h.tel.replace(/[^\d]/g, ''))}">${esc(h.tel)}</a>` : '');
+}
+function drawMini(r, k, list, all, sel) {
+  const pts = list.filter(h => h.x != null);
+  let [x0, y0, x1, y1] = BOX[r.id];
+  pts.forEach(h => { x0 = Math.min(x0, h.x); x1 = Math.max(x1, h.x); y0 = Math.min(y0, h.y); y1 = Math.max(y1, h.y); });
+  const minW = 40 / KM, w0 = Math.max(x1 - x0, minW), h0 = Math.max(y1 - y0, minW * .7), pad = Math.max(w0, h0) * .12;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, H = Math.max(h0 + pad * 2, (w0 + pad * 2) * .62), W = Math.max(w0 + pad * 2, H * 1.3);
+  const vb = [cx - W / 2, cy - H / 2, W, H], u = W / 300;
+  const inView = id => { const b = BOX[id]; return b[2] > vb[0] && b[0] < vb[0] + W && b[3] > vb[1] && b[1] < vb[1] + H; };
+  const others = HOSP.filter(h => h.n[k] > 0 && h.x != null && !list.includes(h) && h.x > vb[0] && h.x < vb[0] + W && h.y > vb[1] && h.y < vb[1] + H);
+  $(sel).innerHTML = `<svg viewBox="${vb.join(' ')}" role="img" aria-label="${esc(r.full)} 주변 ${EQ[k]} 병원 위치">
+    ${Object.entries(D.map.paths).filter(([id]) => inView(id)).map(([id, d]) => `<path d="${d}" class="${id === r.id ? 'me' : ''}"/>`).join('')}
+    ${others.map(h => `<circle class="dim" cx="${h.x}" cy="${h.y}" r="${3 * u}"><title>${esc(h.name)}</title></circle>`).join('')}
+    ${pts.map(h => `<circle cx="${h.x}" cy="${h.y}" r="${9 * u}" style="${h.rid !== r.id ? 'fill:#fff;stroke:var(--eqd);stroke-width:2' : ''}"><title>${esc(h.name)}</title></circle><text x="${h.x}" y="${h.y}" style="font-size:${11 * u}px;${h.rid !== r.id ? 'fill:var(--eqd)' : ''}">${all.indexOf(h) + 1}</text>`).reverse().join('')}
+  </svg>`;
+}
+
+// ---------------------------------------------------------------- 3) 전국 지도
+let mapFilter = null;
+function renderMapView() {
+  const k = state.eq, m = D.map, tip = $('#tip');
+  const st = Object.fromEntries(D.regions.map(r => [r.id, statusOf(r, k)]));
+  const order = ['alert', 'low', 'none', 'ok', 'hub'];
+  const fill = FILL;
+  const desc = {alert: '30km까지 넓혀 봐도 부족하고 큰 병원도 먼 곳', low: '비슷한 여건의 지역보다 확실히 적은 곳', none: '동네엔 없지만 인구가 적어 드물지 않은 곳', ok: '비슷한 여건의 지역 수준', hub: '주변 지역 환자도 받는 거점'};
+  const cnt = s => D.regions.filter(r => st[r.id] === s).length;
+  $('#app').innerHTML = `<div class="stripe"></div><div class="wrap mapview">
+    <div class="crumbs" style="padding:0 0 16px">${EQK.map(x => `<button class="eqmini" data-k="${x}" aria-pressed="${x === k}">${EQ[x]}</button>`).join('')}</div>
+    <h1>전국 226개 시군구의 ${EQ[k]} 상황</h1>
+    <p class="lead">색을 누르면 그 지역만 보이고, 지도에서 지역을 누르면 자세한 안내로 넘어가요.</p>
+    <div class="maplay">
+      <div class="bigmap" id="big"><svg viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="${EQ[k]} 시군구 지도">${Object.entries(m.paths).map(([id, d]) => `<path data-id="${id}" d="${d}" style="fill:${fill[st[id]]}"/>`).join('')}</svg></div>
+      <div>
+        <div class="legend">${order.map(s => `<button data-s="${s}" style="--s:${fill[s]}" aria-pressed="${mapFilter === s}"><i></i><span><span style="font-weight:700">${STATUS[s].label}</span><small>${desc[s]}</small></span><b class="num">${cnt(s)}곳</b></button>`).join('')}</div>
+        <div class="reglist" id="reglist"></div>
+      </div>
+    </div>
+  </div>`;
+  document.querySelectorAll('.eqmini').forEach(b => b.onclick = () => go('map/' + b.dataset.k));
+  const applyFilter = () => {
+    $('#big').classList.toggle('filtering', !!mapFilter);
+    $('#big').querySelectorAll('path').forEach(p => p.classList.toggle('hit', st[p.dataset.id] === mapFilter));
+    document.querySelectorAll('.legend button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === mapFilter));
+    const rs = mapFilter && mapFilter !== 'ok' ? D.regions.filter(r => st[r.id] === mapFilter).sort((a, b) => a.eq[k].ratio - b.eq[k].ratio) : [];
+    $('#reglist').innerHTML = rs.map(r => `<button class="chip" data-id="${r.id}">${esc(r.full)}</button>`).join('');
+    $('#reglist').querySelectorAll('.chip').forEach(b => b.onclick = () => go(`${k}/${b.dataset.id}`));
+  };
+  document.querySelectorAll('.legend button').forEach(b => b.onclick = () => { mapFilter = mapFilter === b.dataset.s ? null : b.dataset.s; applyFilter(); });
+  $('#big').querySelectorAll('path').forEach(p => {
+    p.onclick = () => go(`${k}/${p.dataset.id}`);
+    p.onmousemove = ev => { const r = R[p.dataset.id]; tip.innerHTML = `<b>${esc(r.full)}</b> · ${EQ[k]} ${r.eq[k].n}대 · ${STATUS[st[r.id]].label}`; tip.style.display = 'block'; tip.style.left = ev.clientX + 12 + 'px'; tip.style.top = ev.clientY + 12 + 'px'; };
+    p.onmouseleave = () => tip.style.display = 'none';
+  });
+  applyFilter();
+}
+
+route();
+</script>
+</body>
+</html>
